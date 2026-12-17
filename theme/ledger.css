@@ -361,21 +361,22 @@ html:root[data-folio-layout="ledger"] {
   :root[data-folio-layout="ledger"] .folio-masthead-nav.folio-masthead-nav a { font-size: 1.35rem !important; }
 }
 
-/* ---- the field beside the portrait, under the pages: folio.js grows ornament into it ---- */
-.ledger-field { display: none; }
-:root[data-folio-layout="ledger"] .helia-article:has(.helia-home-hero) .helia-body.helia-body {
-  grid-template-rows: auto auto auto minmax(0, 1fr);
-  grid-template-areas: "photo name" "photo links" "photo toc" "photo field" "bio bio" "sec sec"; }
-:root[data-folio-layout="ledger"] .ledger-field { display: block; grid-area: field; min-height: 0; margin-right: var(--ledger-inset); }
+/* ---- the bio beside the portrait, under the pages (the ornament keeps the right margin) ---- */
+.ledger-field { display: none !important; }
 :root[data-folio-layout="ledger"] .folio-masthead-nav.folio-masthead-nav { justify-content: flex-start !important; }
+@media (min-width: 761px) {
+  :root[data-folio-layout="ledger"] .helia-article:has(.helia-home-hero) .helia-body.helia-body {
+    grid-template-rows: auto auto auto 1fr; grid-template-areas: "photo name" "photo links" "photo toc" "photo bio" "sec sec"; }
+  :root[data-folio-layout="ledger"] .helia-home-intro.helia-home-intro {
+    border-top: 0 !important; margin: .2rem 0 1.4rem !important; padding: 1.1rem var(--ledger-inset) 0 0 !important; align-self: start; }
+}
 @media (max-width: 760px) {
-  :root[data-folio-layout="ledger"] .ledger-field { display: none; }
   :root[data-folio-layout="ledger"] .helia-article:has(.helia-home-hero) .helia-body.helia-body {
     grid-template-rows: auto; grid-template-areas: "name name" "photo links" "toc toc" "bio bio" "sec sec"; }
 }
 
-/* ---- the bio: the text under a hairline ---- */
-:root[data-folio-layout="ledger"] .helia-home-intro.helia-home-intro { padding: 1.1rem var(--ledger-inset) 0 !important; margin: 1rem 0 1.4rem !important; border-top: 1px solid var(--rule) !important; }
+/* ---- schemes that draw no ornament (Field Notes, Twin Peaks, Zine, plain): no margin kept for it ---- */
+:root[data-folio-layout="ledger"]:is([data-folio-scheme^="field-notes"], [data-folio-scheme="twin-peaks"], [data-folio-scheme="zine"], .folio-plain) { --ledger-orn: 0px; }
 
 /* ---- the portrait without a glow ---- */
 :root[data-folio-layout="ledger"] .helia-article .helia-home-hero .helia-home-photo.helia-home-photo { filter: none !important; }
@@ -413,17 +414,6 @@ html:root[data-folio-layout="ledger"] {
 .portrait-part[data-part="letter-s"] { --mask: url("portrait/letter-s.png"); --part: var(--accent-5); }
 @media (max-width: 760px) {
   :root[data-folio-layout="ledger"] .helia-article .helia-home-hero > p:has(> .helia-home-photo) { margin: .6rem .4rem 0 .4rem !important; }
-}
-
-/* ---- schemes that draw no ornament (Field Notes, Twin Peaks, Zine, plain): no margin kept for
-   it, and the bio moves up beside the portrait where the ornament's field would be ---- */
-:root[data-folio-layout="ledger"]:is([data-folio-scheme^="field-notes"], [data-folio-scheme="twin-peaks"], [data-folio-scheme="zine"], .folio-plain) { --ledger-orn: 0px; }
-:root[data-folio-layout="ledger"]:is([data-folio-scheme^="field-notes"], [data-folio-scheme="twin-peaks"], [data-folio-scheme="zine"], .folio-plain) .ledger-field { display: none; }
-@media (min-width: 761px) {
-  :root[data-folio-layout="ledger"]:is([data-folio-scheme^="field-notes"], [data-folio-scheme="twin-peaks"], [data-folio-scheme="zine"], .folio-plain) .helia-article:has(.helia-home-hero) .helia-body.helia-body {
-    grid-template-rows: auto auto auto 1fr; grid-template-areas: "photo name" "photo links" "photo toc" "photo bio" "sec sec"; }
-  :root[data-folio-layout="ledger"]:is([data-folio-scheme^="field-notes"], [data-folio-scheme="twin-peaks"], [data-folio-scheme="zine"], .folio-plain) .helia-home-intro.helia-home-intro {
-    border-top: 0 !important; margin: .2rem 0 1.4rem !important; padding: .9rem var(--ledger-inset) 0 0 !important; }
 }
 
 /* ---- search, in the theme's own type: on the home page the last item of the pages row (the
