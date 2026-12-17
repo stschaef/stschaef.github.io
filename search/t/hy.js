@@ -1,1 +1,1 @@
-heliaSearchData("t/hy",{"hybrid":[841,128,635,160,343,128,1,128,722,160],"hybridprover":[1603,160],"hyland":[1324,32,291,32,732,128],"hylomorphism":[793,2,773,128,50,161,1,162,1383,2],"hyperdoctrine":[479,128,1,128],"hypotenuse":[2549,1],"hypothesis":[1294,1,133,2,792,1],"hyung":[500,32,1476,128]});
+heliaSearchData("t/hy",{"hybrid":[840,128,638,160,342,128,1,128,728,160],"hybridprover":[1605,160],"hyland":[1328,32,289,32,736,128],"hylomorphism":[1568,128,50,161],"hyperdoctrine":[481,128,1,128],"hypotenuse":[2556,1],"hypothesis":[1298,1],"hyung":[502,32,1476,128]});

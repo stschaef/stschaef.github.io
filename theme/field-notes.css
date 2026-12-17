@@ -1,0 +1,216 @@
+@import url("https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,700;1,400;1,500&display=swap");
+
+/* Field Notes: three Folio schemes chosen from the ⚙ panel ("field-notes", "field-notes-tenenbaum",
+   "field-notes-desert" in theme/folio.js SCHEMES), one layout in three palettes. Every rule is
+   scoped to them (data-folio-scheme starting "field-notes"), so the other schemes are untouched.
+   A pocket memo book, framed like a Wes Anderson title card: plain paper on a kraft cover,
+   everything set in Futura (Field Notes' covers, and nearly every Anderson film; built into macOS
+   and iOS, with Jost, an open Futura revival, elsewhere), titles centred and tracked out in
+   capitals, the dividers pastel awning stripes.
+   Always light: a paper notebook, whatever the reader's dark-mode setting. */
+
+/* the layout's settings, shared by the three */
+:root[data-folio-scheme^="field-notes"] {
+  color-scheme: light;
+  --fn-futura: Futura, "Futura PT", "Jost", "Century Gothic", sans-serif;
+  --name-font: var(--fn-futura);
+  --title-font: var(--fn-futura); --title-weight: 700;
+  --head-font: var(--fn-futura);
+  --body-font: var(--fn-futura);
+  --initial-font: var(--fn-futura);
+  --helia-font-size: 16.5px;
+}
+
+/* Mendl's (The Grand Budapest Hotel): blush paper, raspberry title, lobby-boy purple, a mauve cover */
+:root[data-folio-scheme="field-notes"],
+:root[data-folio-scheme="field-notes"]:not([data-theme="__folio"]) {
+  --paper: #f8ece8; --ink: #3a2a33; --muted: #86707a; --rule: #e2c9cf;
+  --code-bg: color-mix(in srgb, #3a2a33 6%, #f8ece8);
+  --accent: #c2506b; --accent-2: #b7924a; --accent-3: #7a5c8e; --accent-4: #8a8450; --accent-5: #8a5a83;
+  --fn-kraft-1: #9c6f8f; --fn-kraft-2: #8c6280;
+  --fn-stripe-a: #eaa9b8; --fn-stripe-b: #f8ece8; --fn-title: #c2506b;
+  --hl-comment: #86707a; --hl-keyword: #c2506b; --hl-storage: #8a8450; --hl-string: #8a8450; --hl-operator: #7a5c8e;
+  --hl-constant: #7a5c8e; --hl-number: #7a5c8e; --hl-function: #7a5c8e; --hl-type: #b7924a; --hl-variable: #3a2a33;
+  --hl-parameter: #b7924a; --hl-punctuation: #86707a; --hl-tag: #c2506b; --hl-attribute: #b7924a; --hl-support: #7a5c8e;
+}
+/* Tenenbaum (The Royal Tenenbaums): off-white paper, Adidas red, slate blue, a brown corduroy cover */
+:root[data-folio-scheme="field-notes-tenenbaum"],
+:root[data-folio-scheme="field-notes-tenenbaum"]:not([data-theme="__folio"]) {
+  --paper: #f4efe7; --ink: #2c2a2a; --muted: #7a706a; --rule: #d8cfc2;
+  --code-bg: color-mix(in srgb, #2c2a2a 6%, #f4efe7);
+  --accent: #b0322f; --accent-2: #c9962f; --accent-3: #5d6f8b; --accent-4: #6e7a4a; --accent-5: #7a5a83;
+  --fn-kraft-1: #7b5a43; --fn-kraft-2: #6c4e3a;
+  --fn-stripe-a: #c9a98a; --fn-stripe-b: #f4efe7; --fn-title: #b0322f;
+  --hl-comment: #7a706a; --hl-keyword: #b0322f; --hl-storage: #6e7a4a; --hl-string: #6e7a4a; --hl-operator: #5d6f8b;
+  --hl-constant: #5d6f8b; --hl-number: #5d6f8b; --hl-function: #5d6f8b; --hl-type: #c9962f; --hl-variable: #2c2a2a;
+  --hl-parameter: #c9962f; --hl-punctuation: #7a706a; --hl-tag: #b0322f; --hl-attribute: #c9962f; --hl-support: #5d6f8b;
+}
+/* Desert Motel (Asteroid City): sand paper, orange, turquoise, peach stripes on a sand cover */
+:root[data-folio-scheme="field-notes-desert"],
+:root[data-folio-scheme="field-notes-desert"]:not([data-theme="__folio"]) {
+  --paper: #f6eddd; --ink: #3a3128; --muted: #85776a; --rule: #e2cfae;
+  --code-bg: color-mix(in srgb, #3a3128 6%, #f6eddd);
+  --accent: #d96f3d; --accent-2: #e0a640; --accent-3: #4b9ab0; --accent-4: #7a8a4a; --accent-5: #9a6a8a;
+  --fn-kraft-1: #e0b07a; --fn-kraft-2: #d4a26c;
+  --fn-stripe-a: #f2c28b; --fn-stripe-b: #f6eddd; --fn-title: #d96f3d;
+  --hl-comment: #85776a; --hl-keyword: #d96f3d; --hl-storage: #7a8a4a; --hl-string: #7a8a4a; --hl-operator: #4b9ab0;
+  --hl-constant: #4b9ab0; --hl-number: #4b9ab0; --hl-function: #4b9ab0; --hl-type: #e0a640; --hl-variable: #3a3128;
+  --hl-parameter: #e0a640; --hl-punctuation: #85776a; --hl-tag: #d96f3d; --hl-attribute: #e0a640; --hl-support: #4b9ab0;
+}
+@media (max-width: 760px) {
+  :root[data-folio-scheme^="field-notes"] { --helia-font-size: 15.5px; }
+}
+
+/* math: the sans math font the Twin Peaks scheme ships (theme/fonts/README.txt), beside Futura */
+@font-face {
+  font-family: "Lete Sans Math";
+  src: local("Lete Sans Math"), url("fonts/LeteSansMath.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+:root[data-folio-scheme^="field-notes"] math { font-family: "Lete Sans Math", math !important; }
+
+/* ---- the kraft cover round the page, and the page itself plain paper ---- */
+:root[data-folio-scheme^="field-notes"] {
+  /* cardboard: the kraft with fine fibres running across it */
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 2px, transparent 2px 7px),
+    var(--fn-kraft-1);
+}
+:root[data-folio-scheme^="field-notes"] body { background: transparent; }
+:root[data-folio-scheme^="field-notes"] .helia-page {
+  background-color: var(--paper);
+  border-radius: 3px;
+  box-shadow: 0 0 0 clamp(.75rem, 3vw, 2.5rem) var(--paper), 0 .6rem 1.6rem clamp(.75rem, 3vw, 2.5rem) rgba(40, 25, 5, .35);
+}
+/* the cover takes the place of the margin ornaments */
+:root[data-folio-scheme^="field-notes"] .glyph-layer { display: none !important; }
+
+/* ---- titles: a title card, centred, in tracked-out Futura capitals ---- */
+:root[data-folio-scheme^="field-notes"] .helia-header { text-align: center; }
+:root[data-folio-scheme^="field-notes"] .helia-header .helia-heading,
+:root[data-folio-scheme^="field-notes"] .folio-masthead-name,
+:root[data-folio-scheme^="field-notes"] .helia-home-name,
+:root[data-folio-scheme^="field-notes"] .helia-home {
+  font-family: var(--name-font) !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--fn-title) !important;
+}
+:root[data-folio-scheme^="field-notes"] .helia-header .helia-heading {
+  font-size: calc(var(--title-size) * .95) !important;
+  line-height: 1.12 !important;
+  text-wrap: balance;
+}
+:root[data-folio-scheme^="field-notes"] .folio-masthead-name:hover,
+:root[data-folio-scheme^="field-notes"] .helia-home:hover { color: var(--accent-3) !important; }
+
+/* the kind label and the id line, as on a memo book's cover: small, spaced, centred */
+:root[data-folio-scheme^="field-notes"] .helia-taxon,
+:root[data-folio-scheme^="field-notes"] .helia-taxon * {
+  font-family: var(--head-font) !important;
+  font-variant: normal !important;
+  font-variant-caps: normal !important;
+  text-transform: uppercase !important;
+  font-weight: 500 !important;
+  font-size: .78rem !important;
+  letter-spacing: .28em !important;
+  color: var(--accent-3) !important;
+}
+:root[data-folio-scheme^="field-notes"] .helia-taxon,
+:root[data-folio-scheme^="field-notes"] .helia-meta,
+:root[data-folio-scheme^="field-notes"] .helia-meta > * {
+  text-align: center !important;
+}
+/* the kind label centred on the page: the Search button floats beside it, which would centre it
+   in what is left of the line, so the button is set in the corner instead; and the label's
+   tracking adds space after its last letter, balanced by as much before its first */
+:root[data-folio-scheme^="field-notes"] .helia-header { position: relative; }
+:root[data-folio-scheme^="field-notes"] .helia-header > .helia-search-button {
+  position: absolute !important; top: 0; right: 0; float: none !important; margin: 0 !important;
+}
+:root[data-folio-scheme^="field-notes"] .helia-header .helia-taxon {
+  display: block !important;
+  padding-left: .28em;
+  margin-bottom: .6rem !important;
+}
+
+@media (max-width: 760px) {
+  /* a tap-sized Search button on phones */
+  :root[data-folio-scheme^="field-notes"] .helia-header > .helia-search-button {
+    min-width: 2.75rem; min-height: 2.25rem; display: inline-flex !important; align-items: center; justify-content: center;
+  }
+}
+
+/* the id, the date and the tags, each centred on its own line (Folio hides the dots between them) */
+:root[data-folio-scheme^="field-notes"] .helia-header .helia-meta {
+  display: flex !important; flex-direction: column !important; align-items: center !important; gap: .15rem;
+}
+:root[data-folio-scheme^="field-notes"] .helia-header .helia-meta > * { margin: 0 !important; }
+:root[data-folio-scheme^="field-notes"] .helia-header .helia-meta > .folio-id { order: -2; }
+:root[data-folio-scheme^="field-notes"] .helia-header .helia-meta > .helia-date { order: -1; }
+:root[data-folio-scheme^="field-notes"] .helia-header .helia-meta > .helia-date::before,
+:root[data-folio-scheme^="field-notes"] .helia-header .helia-meta > .helia-date::after { content: none !important; }
+
+/* ---- section headings: capitals, spaced ---- */
+:root[data-folio-scheme^="field-notes"] .helia-heading-summary > h2,
+:root[data-folio-scheme^="field-notes"] .helia-heading-summary > h3 {
+  font-family: var(--head-font) !important;
+  font-style: normal !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: 1.05em !important;
+  color: var(--ink) !important;
+}
+
+/* ---- dividers: pastel awning stripes, under the title block and above the footer ---- */
+:root[data-folio-scheme^="field-notes"] .helia-header::after,
+:root[data-folio-scheme^="field-notes"] .helia-footer::after {
+  content: "" !important;
+  display: block !important;
+  width: auto !important;
+  max-width: none !important;
+  height: 14px;
+  margin: 1.2rem 0 0 !important;
+  background: repeating-linear-gradient(90deg, var(--fn-stripe-a) 0 14px, var(--fn-stripe-b) 14px 28px) !important;
+  border-top: 2px solid var(--accent) !important;
+  border-bottom: 2px solid var(--accent) !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+}
+:root[data-folio-scheme^="field-notes"] .helia-footer::after { grid-column: 1 / -1; margin: 1.6rem 0 0 !important; }
+
+/* ---- bullets: the memo book's squares, filled then open ---- */
+:root[data-folio-scheme^="field-notes"] {
+  --b1: "\25A0"; --b2: "\25A1"; --b3: "\2013";
+  --helia-bullet-1: var(--b1); --helia-bullet-2: var(--b2); --helia-bullet-3: var(--b3);
+  --helia-bullet-4: var(--b3); --helia-bullet-5: var(--b3); --helia-bullet-6: var(--b3);
+  --helia-bullet-color: var(--accent-3);
+  --helia-bullet-folded-color: var(--accent-3);
+}
+:root[data-folio-scheme^="field-notes"] .helia-heading-summary::before,
+:root[data-folio-scheme^="field-notes"] .helia-transclusion-summary::before,
+:root[data-folio-scheme^="field-notes"] .helia-group-summary::before {
+  font-size: .95em !important;
+}
+
+/* ---- body: Futura, given room ---- */
+:root[data-folio-scheme^="field-notes"] .helia-body { line-height: 1.66; }
+/* ragged right, as written in a notebook: Futura justified opens wide gaps between words */
+:root[data-folio-scheme^="field-notes"] .helia-body p,
+:root[data-folio-scheme^="field-notes"] .helia-body li { text-align: left !important; }
+/* the drop cap as a stamped square */
+:root[data-folio-scheme^="field-notes"] .folio-initial,
+:root[data-folio-scheme^="field-notes"] .helia-initial { font-weight: 700 !important; color: var(--accent) !important; }
+
+/* ---- small things ---- */
+:root[data-folio-scheme^="field-notes"] ::selection { background: var(--fn-stripe-a); color: #2b2a28; }
+:root[data-folio-scheme^="field-notes"] { scrollbar-color: var(--fn-kraft-2) var(--fn-kraft-1); }
+:root[data-folio-scheme^="field-notes"] .helia-body a:hover { color: var(--accent-3) !important; }
+
+/* the CV keeps its own plain look */
+:root[data-folio-scheme^="field-notes"]:has(.helia-cv) { background: var(--paper); }
+:root[data-folio-scheme^="field-notes"] .helia-page:has(.helia-cv) { box-shadow: none; }

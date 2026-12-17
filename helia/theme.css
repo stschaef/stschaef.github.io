@@ -744,6 +744,44 @@ nav.helia-nav {
   padding: 0 1em 0.7em 2.05em;
 }
 
+/* Docked (runtime.js, when the left margin has room): the box spans the
+ * article's height beside it, and the disclosure inside stays in view. */
+.helia-toc-host {
+  position: relative;
+}
+
+.helia-toc.helia-toc-docked {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + var(--helia-toc-gap, 3rem));
+  width: var(--helia-toc-width, 14rem);
+  z-index: 1;
+  margin: 0;
+  font-size: 0.82em;
+  border: 0;
+  background: none;
+}
+
+.helia-toc.helia-toc-docked > details {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  border: 1px solid var(--helia-border);
+  border-radius: var(--helia-radius-lg);
+  /* opaque: a theme may decorate the margin underneath */
+  background: var(--helia-bg);
+}
+
+@media print {
+  .helia-toc.helia-toc-docked {
+    display: none;
+  }
+}
+
 .helia-toc ul,
 .helia-toc ol {
   list-style: none;
@@ -821,6 +859,7 @@ footer.helia-footer {
 
 a.helia-link,
 a.helia-entry-link,
+a.helia-download,
 a.helia-label-ref,
 .helia-cite a {
   text-decoration-line: underline;
@@ -828,6 +867,11 @@ a.helia-label-ref,
   text-decoration-color: var(--helia-link-decoration);
   text-underline-offset: 0.18em;
   transition: text-decoration-color 0.12s ease;
+}
+
+/* A PDF's "Download" link (saves the file under its name), beside its "PDF". */
+a.helia-download {
+  font-size: 0.85em;
 }
 
 /* Links to other entries: dotted, the internal-link convention. */
@@ -839,6 +883,7 @@ a.helia-label-ref,
 
 a.helia-link:hover,
 a.helia-entry-link:hover,
+a.helia-download:hover,
 a.helia-label-ref:hover,
 .helia-cite a:hover {
   text-decoration-color: currentColor;

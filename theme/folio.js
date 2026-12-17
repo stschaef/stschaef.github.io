@@ -1893,7 +1893,7 @@
 
   // Colour schemes and the ⚙ panel (for visitors): a gear beside Search opens a small panel to pick or shuffle
   // the colour scheme and to turn the ornament or its motion off (all remembered per device).
-  var SCHEMES = [["folk", "Classic", ["#c2413b", "#4f7d3f", "#3f6fb3", "#b8860b", "#7d4f9e"]], ["verdant", "Forest", ["#2f6b3a", "#b8860b", "#8a3a2e", "#4f7fa0", "#7a4f86"]], ["celadon", "Sage", ["#2e6e5e", "#7a9a3a", "#b5654a", "#3f6f9a", "#c29a2e"]], ["moss", "Olive", ["#4d5a1f", "#a6802a", "#7a4a2a", "#3b5a4a", "#a5512e"]], ["lapis", "Royal blue", ["#1f3f95", "#b08a2e", "#a0302a", "#3f7a5a", "#6a3f8f"]], ["prussian", "Navy", ["#274b7a", "#b58a2e", "#9a4a6a", "#3f7a7a", "#b0603a"]], ["cyanotype", "Blueprint", ["#1d5c9c", "#1d5c9c", "#6f9ccc", "#10304f", "#5a8fc4"]], ["delft", "Blue and white", ["#1f4ea3", "#2f65c0", "#6b8fd1", "#1d2a4a", "#0f2f6f"]], ["gilt", "Crimson and gold", ["#8e1b1b", "#1d3f8f", "#b08a2e", "#2f5a33", "#5e3a7a"]], ["dala", "Rust", ["#b5452a", "#2f7a78", "#d19a2a", "#5b7a3a", "#2e5a9a"]], ["matyo", "Bright", ["#d6243e", "#1f7a4d", "#2458b8", "#f2a900", "#8e3fa8"]], ["vyshyvanka", "Red and black", ["#b3121f", "#1a1714", "#b3121f", "#6b645a", "#7a0f18"]], ["otomi", "Vivid", ["#d6127a", "#0a8f8f", "#ef6c1a", "#6a3fb5", "#3f9a2f"]], ["night-garden", "Lavender", ["#7a4fa3", "#b8547a", "#b89a3a", "#3f7a6f", "#3f5fa3"]], ["riso", "Pink and blue", ["#ff48b0", "#0078bf", "#ff48b0", "#0078bf", "#f2c200"]], ["sampler", "Linen", ["#b0635a", "#6f8a6a", "#6f7fa3", "#b58f5a", "#8a6a8f"]], ["cmyk", "CMYK", ["#e6007e", "#00a0e3", "#f5c400", "#111111", "#e5332a"]]];
+  var SCHEMES = [["folk", "Classic", ["#c2413b", "#4f7d3f", "#3f6fb3", "#b8860b", "#7d4f9e"]], ["verdant", "Forest", ["#2f6b3a", "#b8860b", "#8a3a2e", "#4f7fa0", "#7a4f86"]], ["celadon", "Sage", ["#2e6e5e", "#7a9a3a", "#b5654a", "#3f6f9a", "#c29a2e"]], ["moss", "Olive", ["#4d5a1f", "#a6802a", "#7a4a2a", "#3b5a4a", "#a5512e"]], ["lapis", "Royal blue", ["#1f3f95", "#b08a2e", "#a0302a", "#3f7a5a", "#6a3f8f"]], ["prussian", "Navy", ["#274b7a", "#b58a2e", "#9a4a6a", "#3f7a7a", "#b0603a"]], ["cyanotype", "Blueprint", ["#1d5c9c", "#1d5c9c", "#6f9ccc", "#10304f", "#5a8fc4"]], ["delft", "Blue and white", ["#1f4ea3", "#2f65c0", "#6b8fd1", "#1d2a4a", "#0f2f6f"]], ["gilt", "Crimson and gold", ["#8e1b1b", "#1d3f8f", "#b08a2e", "#2f5a33", "#5e3a7a"]], ["dala", "Rust", ["#b5452a", "#2f7a78", "#d19a2a", "#5b7a3a", "#2e5a9a"]], ["matyo", "Bright", ["#d6243e", "#1f7a4d", "#2458b8", "#f2a900", "#8e3fa8"]], ["vyshyvanka", "Red and black", ["#b3121f", "#1a1714", "#b3121f", "#6b645a", "#7a0f18"]], ["otomi", "Vivid", ["#d6127a", "#0a8f8f", "#ef6c1a", "#6a3fb5", "#3f9a2f"]], ["night-garden", "Lavender", ["#7a4fa3", "#b8547a", "#b89a3a", "#3f7a6f", "#3f5fa3"]], ["riso", "Pink and blue", ["#ff48b0", "#0078bf", "#ff48b0", "#0078bf", "#f2c200"]], ["sampler", "Linen", ["#b0635a", "#6f8a6a", "#6f7fa3", "#b58f5a", "#8a6a8f"]], ["cmyk", "CMYK", ["#e6007e", "#00a0e3", "#f5c400", "#111111", "#e5332a"]], ["twin-peaks", "Twin Peaks", ["#9b1c1c", "#2f5d3a", "#4f7fb0", "#b9783c", "#1d1714"]], ["field-notes", "Field Notes", ["#c2506b", "#b7924a", "#7a5c8e", "#8a8450", "#8a5a83"]], ["field-notes-tenenbaum", "Field Notes: Tenenbaum", ["#b0322f", "#c9962f", "#5d6f8b", "#6e7a4a", "#7a5a83"]], ["field-notes-desert", "Field Notes: Desert Motel", ["#d96f3d", "#e0a640", "#4b9ab0", "#7a8a4a", "#9a6a8a"]], ["coneflower", "Coneflower", ["#b01473", "#616d35", "#d4895f", "#bb595e", "#8a5a1f"]], ["neon-mask", "Neon Mask", ["#ff4fa3", "#b6e34a", "#ffb879", "#6fd6e6", "#ffcdc1"]], ["zine", "Zine", ["#b01473", "#616d35", "#d4895f", "#bb595e", "#0c0608"]]];
   var PATTERNS = [["rosettes", "Rosettes"], ["vine", "Vine"], ["sampler", "Sampler"], ["frieze", "Frieze"], ["tree", "Tree of life"],
     ["lace", "Lace"], ["constellation", "Constellation"], ["interlace", "Interlace"], ["tiles", "Star tiles"], ["hats", "Hats"], ["aperiodic", "Aperiodic"]];
   var MASTHEADS = [["flanked", "Flanked"], ["fraktur", "Fraktur"], ["arch", "Arch"], ["wreath", "Wreath"], ["both", "Arch and wreath"]];
@@ -1935,7 +1935,7 @@
   var CKEY = "folio-config", config = JSON.parse(JSON.stringify(SITE));
   try { var cs = JSON.parse(localStorage.getItem(CKEY) || "null"); if (cs) for (var ck in cs) config[ck] = cs[ck]; } catch (e) {}
   function saveConfig() { try { localStorage.setItem(CKEY, JSON.stringify(config)); } catch (e) {} }
-  var SKEY = "folio-scheme", scheme = "celadon", PKEY = "folio-pattern", pattern = OPTS.margins;
+  var SKEY = "folio-scheme", scheme = "coneflower", PKEY = "folio-pattern", pattern = OPTS.margins;
   try { var ss = localStorage.getItem(SKEY); if (ss && SCHEMES.some(function (x) { return x[0] === ss; })) scheme = ss; } catch (e) {}
   var storedPattern = null;   // may name a library pattern, known only once the library loads
   try { storedPattern = localStorage.getItem(PKEY); if (storedPattern && PATTERNS.some(function (x) { return x[0] === storedPattern; })) pattern = storedPattern; } catch (e) {}
@@ -1959,7 +1959,14 @@
     if (ALIASES[k]) return ALIASES[k];
     return k === "rosettes-classic" ? "rosettes" : k;
   }
+  // `<scheme>-margins` in the library: the pattern a colour scheme draws in place of the reader's
+  // (e.g. coneflower-margins = coneflowers), while that scheme is on
+  function schemePattern(k) {
+    var own = LIB && LIB.defs[scheme + "-margins"] ? String(LIB.defs[scheme + "-margins"].src || "").trim() : "";
+    return own && LIB.defs[own] ? own : k;
+  }
   function usePattern(k) {
+    k = schemePattern(k);
     OPTS.margins = modeOf(k);
     // the library's `generated` lists the patterns that also get made-to-measure shapes (rosettes,
     // stars, sunbursts, snowflakes, wheels) in the gasket layout; picture patterns keep to their pieces
@@ -1999,12 +2006,16 @@
     if (redrawMasthead) redrawMasthead();
     syncPanel();
   }
-  function setScheme(k) { scheme = k; try { localStorage.setItem(SKEY, k); } catch (e) {} applyScheme(); redraw(); }
+  function setScheme(k) { scheme = k; try { localStorage.setItem(SKEY, k); } catch (e) {} applyScheme(); usePattern(pattern); redraw(); }
   function setPattern(k) { pattern = k; usePattern(k); applyPlace(); try { localStorage.setItem(PKEY, k); } catch (e) {} redraw(); }
   function shuffle() {
     VISIT = String(Date.now()) + "|" + Math.random();   // a fresh draw of everything: the wreath, the dividers, the rules
     var pick = function (xs, cur) { var o = xs.filter(function (x) { return x !== cur; }); return o.length ? o[Math.floor(Math.random() * o.length)] : cur; };
-    scheme = pick(config.schemes.length ? config.schemes : ["folk"], scheme);
+    // the themed schemes (theme/twin-peaks.css, theme/field-notes.css, theme/portrait-schemes.css)
+    // are offered in the panel but never drawn by a shuffle
+    var THEMED = ["twin-peaks", "coneflower", "neon-mask", "zine"];
+    var drawable = config.schemes.filter(function (k) { return THEMED.indexOf(k) < 0 && k.indexOf("field-notes") !== 0; });
+    scheme = pick(drawable.length ? drawable : ["folk"], scheme);
     var en = enabledPatterns().filter(function (x) { return x !== pattern; });
     if (en.length) {
       var wt = {}; if (LIB) window.Ornament.disjuncts(LIB, "patterns").forEach(function (d) { if (d.name) wt[d.name] = d.w; });
@@ -2146,6 +2157,8 @@
     Object.keys(MASTHEAD_SLOTS).forEach(function (k) { if (MASTHEAD_SLOTS[k]) defs[k] = O.library([k + " = " + MASTHEAD_SLOTS[k]]).defs[k]; });
     var base = LIB ? LIB.defs : O.library(["flower = ✿ | ❀ | ❁ | ✾", "leaf = ❧ | ❦", "petal = ⊕ | ⊗ | + | × | ∀ | ∃ | Σ | Π | π | λ | α | σ"]).defs;
     Object.keys(base).forEach(function (k) { defs[k] = base[k]; });
+    // `<scheme>-<slot>` in the library (e.g. coneflower-masthead-foot) replaces the slot while that scheme is on
+    Object.keys(MASTHEAD_SLOTS).forEach(function (k) { if (defs[scheme + "-" + k]) defs[k] = defs[scheme + "-" + k]; });
     var resolve = function (e) { for (var i = 0; e && e.t === "word" && defs[e.w] && i < 20; i++) e = defs[e.w].e; return e; };
     // fit: the radius (em) that shapes written r=fit are made to
     var real = function (e, key, fit) { var d = O.realize(e, { defs: defs, r: O.rng(VISIT + "|" + key), pictures: PICS, fitR: fit }); return d.items.length ? d : null; };
@@ -2941,6 +2954,9 @@
       // large props are written to a file (data-props-src) instead of inline: fetch those
       var d = new DOMParser().parseFromString(html, "text/html");
       var els = Array.prototype.slice.call(d.querySelectorAll('[data-widget="glyph-art"], [data-widget="ornament-library"]'));
+      // a host that answers a missing page with another one (Cloudflare Pages without a 404.html
+      // serves the home page) gives a page without the widgets: use the exported data then
+      if (!els.length) return exported();
       return Promise.all(els.map(function (e) {
         var src = e.getAttribute("data-props-src");
         var got = src ? fetch(base + src).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; }) : Promise.resolve(e.getAttribute("data-props"));

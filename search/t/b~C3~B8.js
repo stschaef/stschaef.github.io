@@ -1,1 +1,1 @@
-heliaSearchData("t/bø",{"bøving":[2234,32,519,128,674,32]});
+heliaSearchData("t/bø",{"bøving":[2240,32,522,128,676,32]});

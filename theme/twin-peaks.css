@@ -1,0 +1,256 @@
+@import url("https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap");
+
+/* The credits' typeface is the condensed ITC Avant Garde Gothic (commercial). A browser with it
+   installed uses it; otherwise these stand in: TeX Gyre Adventor, an Avant Garde clone, condensed
+   (fonts/README.txt). */
+/* the body in the same family at its regular width (the uncondensed clone, unmodified) */
+@font-face {
+  font-family: "TeX Gyre Adventor";
+  src: local("TeX Gyre Adventor"), url("fonts/texgyreadventor-regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "TeX Gyre Adventor";
+  src: local("TeX Gyre Adventor"), url("fonts/texgyreadventor-italic.woff2") format("woff2");
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "TeX Gyre Adventor";
+  src: local("TeX Gyre Adventor"), url("fonts/texgyreadventor-bold.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "TeX Gyre Adventor";
+  src: local("TeX Gyre Adventor"), url("fonts/texgyreadventor-bolditalic.woff2") format("woff2");
+  font-weight: 700; font-style: italic; font-display: swap;
+}
+/* math: a sans OpenType math font to sit beside the body (fonts/README.txt) */
+@font-face {
+  font-family: "Lete Sans Math";
+  src: local("Lete Sans Math"), url("fonts/LeteSansMath.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Lete Sans Math";
+  src: local("Lete Sans Math Bold"), url("fonts/LeteSansMath-Bold.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Twin Peaks Adventor Condensed";
+  src: url("fonts/tpac-regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Twin Peaks Adventor Condensed";
+  src: url("fonts/tpac-bold.woff2") format("woff2");
+  font-weight: 600 700; font-style: normal; font-display: swap;
+}
+
+/* Twin Peaks: a Folio scheme ("twin-peaks" in theme/folio.js SCHEMES), chosen from the ⚙ panel.
+   Every rule is scoped to it, so the other schemes are untouched.
+   Titles are lettered as in the opening credits: condensed Avant Garde Gothic "set forest brown
+   with a paranormally green outline" (Fonts In Use). Section headings stand in for the
+   hand-painted welcome sign, which has no typeface.
+   Light is the town: the welcome sign's cream, Douglas fir green, the sign's sky blue.
+   Dark is the Red Room: black lodge, curtain red in the margins, the chevron floor. */
+
+:root[data-folio-scheme="twin-peaks"] {
+  color-scheme: light;
+  --paper: #f4e9d8; --ink: #1d1a16; --muted: #6b5d4f; --rule: #c9b393; --code-bg: #ece0cb;
+  --accent: #9b1c1c; --accent-2: #2f5d3a; --accent-3: #4f7fb0; --accent-4: #b9783c; --accent-5: #6d4a7a;
+  --tp-curtain-2: #8e1616; --tp-margin: #8e1616;
+  --tp-floor: #1d1714;
+  --tp-title: #4b3a22; --tp-title-edge: #2f8a3a;
+  --tp-sign: #9b1c1c;
+  --name-font: "ITC Avant Garde Gothic Condensed", "ITC Avant Garde Gothic Std Condensed", "Twin Peaks Adventor Condensed", "Arial Narrow", sans-serif;
+  --title-font: "ITC Avant Garde Gothic Condensed", "ITC Avant Garde Gothic Std Condensed", "Twin Peaks Adventor Condensed", "Arial Narrow", sans-serif; --title-weight: 700;
+  --body-font: "ITC Avant Garde Gothic", "ITC Avant Garde Gothic Std", "TeX Gyre Adventor", "URW Gothic", "Century Gothic", sans-serif;
+  /* a wide geometric face sets large: a size down and more leading than the serif */
+  --helia-font-size: 16.5px;
+  --head-font: "ITC Avant Garde Gothic Condensed", "ITC Avant Garde Gothic Std Condensed", "Twin Peaks Adventor Condensed", "Arial Narrow", sans-serif;
+  --initial-font: "Alfa Slab One", serif;
+  --hl-comment: #6b5d4f; --hl-keyword: #9b1c1c; --hl-storage: #2f5d3a; --hl-string: #2f5d3a; --hl-operator: #4f7fb0;
+  --hl-constant: #4f7fb0; --hl-number: #4f7fb0; --hl-function: #4f7fb0; --hl-type: #b9783c; --hl-variable: #1d1a16;
+  --hl-parameter: #b9783c; --hl-punctuation: #6b5d4f; --hl-tag: #9b1c1c; --hl-attribute: #b9783c; --hl-support: #4f7fb0;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-folio-scheme="twin-peaks"] {
+    color-scheme: dark;
+    --paper: #120a0a; --ink: #f1e3cc; --muted: #b59f8a; --rule: #4a1d1a; --code-bg: #1d1110;
+    --accent: #e0443a; --accent-2: #6fcf7a; --accent-3: #86aee8; --accent-4: #f3d6b4; --accent-5: #c98ac0;
+    --tp-margin: #6e0d0d;
+    --tp-floor: #e9dfcb;
+    --tp-title: #4a3520; --tp-title-edge: #5cff6e;
+    --tp-sign: #f3d6b4;
+    --hl-comment: #b59f8a; --hl-keyword: #e0443a; --hl-storage: #6fcf7a; --hl-string: #6fcf7a; --hl-operator: #86aee8;
+    --hl-constant: #86aee8; --hl-number: #86aee8; --hl-function: #86aee8; --hl-type: #f3d6b4; --hl-variable: #f1e3cc;
+    --hl-parameter: #f3d6b4; --hl-punctuation: #b59f8a; --hl-tag: #e0443a; --hl-attribute: #f3d6b4; --hl-support: #86aee8;
+  }
+}
+
+/* ---- curtain red outside the page, the page itself on paper ---- */
+:root[data-folio-scheme="twin-peaks"],
+:root[data-folio-scheme="twin-peaks"] body {
+  background: var(--tp-margin);
+}
+:root[data-folio-scheme="twin-peaks"] .helia-page {
+  background: var(--paper);
+  box-shadow: 0 0 0 clamp(.75rem, 3vw, 2.5rem) var(--paper), 0 0 2.5rem clamp(.75rem, 3vw, 2.5rem) rgba(0, 0, 0, .45);
+  /* a thin line at the paper's edge, so the page reads as a panel set in the red */
+  outline: 1px solid color-mix(in srgb, var(--tp-curtain-2) 55%, var(--paper));
+  outline-offset: calc(clamp(.75rem, 3vw, 2.5rem) - 6px);
+}
+:root[data-folio-scheme="twin-peaks"] body { background: transparent; }
+/* the red takes the place of the margin ornaments */
+:root[data-folio-scheme="twin-peaks"] .glyph-layer { display: none !important; }
+
+/* ---- the title in the opening credits' lettering: forest brown with a green outline ---- */
+:root[data-folio-scheme="twin-peaks"] .helia-header .helia-heading,
+:root[data-folio-scheme="twin-peaks"] .folio-masthead-name,
+:root[data-folio-scheme="twin-peaks"] .helia-home-name,
+:root[data-folio-scheme="twin-peaks"] .helia-home {
+  font-family: var(--name-font) !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  /* a little tracking, as in the credits, but word gaps pulled in: tracking widens the spaces too,
+     and in these capitals they opened to a letter's width */
+  letter-spacing: .03em;
+  word-spacing: -.05em;
+  line-height: 1.05 !important;
+  color: var(--tp-title) !important;
+  /* the green outline drawn behind the letters, so it outlines them without thinning them */
+  -webkit-text-stroke: .06em var(--tp-title-edge);
+  paint-order: stroke fill;
+  text-shadow: none;
+}
+/* at night the title comes on like a neon sign: a few flickers, then steady */
+@media (prefers-color-scheme: dark) and (prefers-reduced-motion: no-preference) {
+  :root[data-folio-scheme="twin-peaks"] .helia-header .helia-heading,
+  :root[data-folio-scheme="twin-peaks"] .folio-masthead-name {
+    animation: tp-neon-on 1.4s steps(1, end) .2s both;
+  }
+}
+@keyframes tp-neon-on {
+  0% { opacity: .15; text-shadow: none; }
+  12% { opacity: 1; }
+  16% { opacity: .2; text-shadow: none; }
+  30% { opacity: 1; }
+  34% { opacity: .35; text-shadow: none; }
+  40%, 100% { opacity: 1; }
+}
+:root[data-folio-scheme="twin-peaks"] .folio-masthead-name:hover,
+:root[data-folio-scheme="twin-peaks"] .helia-home:hover { color: var(--tp-title) !important; filter: brightness(1.15); }
+
+/* ---- section headings like the welcome sign: a heavy carved serif ---- */
+:root[data-folio-scheme="twin-peaks"] .helia-heading-summary > h2,
+:root[data-folio-scheme="twin-peaks"] .helia-heading-summary > h3 {
+  font-family: "Alfa Slab One", serif !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  letter-spacing: .02em;
+  color: var(--tp-sign) !important;
+}
+
+/* ---- the chevron floor: under the title block and above the footer ---- */
+:root[data-folio-scheme="twin-peaks"] .helia-header::after,
+:root[data-folio-scheme="twin-peaks"] .helia-footer::after {
+  content: "" !important;
+  display: block !important;
+  width: auto !important;
+  max-width: none !important;
+  height: 40px;
+  /* the Red Room floor's chevron bands, drawn as a shape: the bands in one colour and the page
+     itself between them (dark bands on the town's cream, cream bands on the lodge's black) */
+  background: var(--tp-floor) !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpolygon points='0,0 12,12 24,0 24,12 12,24 0,12'/%3E%3C/svg%3E") 0 0 / 20px 20px repeat !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpolygon points='0,0 12,12 24,0 24,12 12,24 0,12'/%3E%3C/svg%3E") 0 0 / 20px 20px repeat !important;
+  border: 0 !important;
+}
+:root[data-folio-scheme="twin-peaks"] .helia-footer::after { grid-column: 1 / -1; margin: 1.6rem 0 0 !important; }
+
+/* ---- small labels in the credits' face ---- */
+:root[data-folio-scheme="twin-peaks"] .helia-taxon,
+:root[data-folio-scheme="twin-peaks"] .helia-taxon *,
+:root[data-folio-scheme="twin-peaks"] .folio-masthead-nav,
+:root[data-folio-scheme="twin-peaks"] .folio-switch {
+  font-family: var(--head-font) !important;
+  letter-spacing: .12em;
+}
+
+/* the kind label above a title ("Theorem."): spaced capitals, not faked small caps */
+:root[data-folio-scheme="twin-peaks"] .helia-taxon,
+:root[data-folio-scheme="twin-peaks"] .helia-taxon * {
+  font-variant: normal !important;
+  font-variant-caps: normal !important;
+  text-transform: uppercase !important;
+  font-weight: 400 !important;
+  font-size: .8rem !important;
+  letter-spacing: .16em !important;
+  color: var(--accent) !important;
+  -webkit-text-stroke: 0;
+}
+
+/* ---- bullets: the twin peaks, filled then outlined, in fir green ---- */
+:root[data-folio-scheme="twin-peaks"] {
+  --b1: "\25B2"; --b2: "\25B3"; --b3: "\2013";
+  --helia-bullet-1: var(--b1); --helia-bullet-2: var(--b2); --helia-bullet-3: var(--b3);
+  --helia-bullet-4: var(--b3); --helia-bullet-5: var(--b3); --helia-bullet-6: var(--b3);
+  --helia-bullet-color: var(--accent-2);
+  /* a folded entry keeps the full colour: the outline peak is already the lighter mark */
+  --helia-bullet-folded-color: var(--accent-2);
+}
+/* Folio enlarges the markers to suit its fleurons; the peaks sit at text size */
+:root[data-folio-scheme="twin-peaks"] .helia-heading-summary::before,
+:root[data-folio-scheme="twin-peaks"] .helia-transclusion-summary::before,
+:root[data-folio-scheme="twin-peaks"] .helia-group-summary::before {
+  font-size: .95em !important;
+}
+
+/* ---- no drop cap: the text begins plainly ---- */
+:root[data-folio-scheme="twin-peaks"] .helia-body p::first-letter,
+:root[data-folio-scheme="twin-peaks"] .helia-body .helia-abstract::first-letter {
+  float: none !important; font: inherit !important; color: inherit !important; padding: 0 !important; line-height: inherit !important;
+}
+
+/* the Search button stays on top: the title's flicker animates its opacity, which lifts the title
+   above a floated button and swallowed taps on it */
+:root[data-folio-scheme="twin-peaks"] .helia-header > .helia-search-button { position: relative !important; z-index: 3 !important; }
+@media (max-width: 760px) {
+  /* a tap-sized button on phones */
+  :root[data-folio-scheme="twin-peaks"] .helia-header > .helia-search-button {
+    min-width: 2.75rem; min-height: 2.25rem; display: inline-flex !important; align-items: center; justify-content: center;
+  }
+}
+
+/* a date never breaks at its hyphens */
+:root[data-folio-scheme="twin-peaks"] .helia-meta .helia-date { white-space: nowrap; }
+
+/* ---- phones: an even margin inside the frame on every side (the bullets hang into it on the left) ---- */
+@media (max-width: 760px) {
+  :root[data-folio-scheme="twin-peaks"] .helia-page { box-sizing: border-box; padding: .9rem .9rem 0 !important; }
+  :root[data-folio-scheme="twin-peaks"] .helia-page > .helia-article > .helia-header,
+  :root[data-folio-scheme="twin-peaks"] .helia-header { margin-top: 0 !important; padding-top: 0 !important; }
+}
+
+/* ---- the body text ---- */
+:root[data-folio-scheme="twin-peaks"] .helia-body {
+  line-height: 1.68;
+}
+@media (max-width: 760px) {
+  :root[data-folio-scheme="twin-peaks"] { --helia-font-size: 15.5px; }
+}
+
+/* ---- math: the MathML formulas in the sans math font. The few that Helia typesets as SVG
+   (constructions MathML cannot express) keep their typeset Computer Modern shapes. ---- */
+:root[data-folio-scheme="twin-peaks"] math {
+  font-family: "Lete Sans Math", math !important;
+}
+
+/* ---- small things in the scheme's colours ---- */
+:root[data-folio-scheme="twin-peaks"] ::selection { background: var(--tp-curtain-2); color: #f3d6b4; }
+:root[data-folio-scheme="twin-peaks"] { scrollbar-color: var(--tp-curtain-2) var(--tp-margin); }
+:root[data-folio-scheme="twin-peaks"] .helia-body a:hover { color: var(--accent-2) !important; }
+
+/* the CV keeps its own plain look */
+:root[data-folio-scheme="twin-peaks"]:has(.helia-cv) { background: var(--paper); }
+:root[data-folio-scheme="twin-peaks"] .helia-page:has(.helia-cv) { box-shadow: none; outline: none; }

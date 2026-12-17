@@ -1,0 +1,169 @@
+@import url("https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,700;1,400&display=swap");
+
+html:has(.helia-cv) .helia-search-button,
+html:has(.helia-cv) .glyph-layer,
+html:has(.helia-cv) .glyph-headpiece,
+html:has(.helia-cv) .glyph-tailpiece,
+html:has(.helia-cv) .folio-switch {
+  display: none !important;
+}
+
+.helia-cv {
+  font-family: Futura, "Jost", "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  hyphens: none;
+}
+
+.helia-cv {
+  max-width: 46rem;
+  margin: 0 auto;
+}
+
+.helia-cv-header {
+  text-align: center;
+  margin-bottom: 1.6em;
+}
+
+.helia-cv-name {
+  font-size: 2.3rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.helia-cv-contact {
+  color: var(--helia-muted, inherit);
+}
+
+.helia-cv .helia-table,
+.helia-cv table,
+.helia-cv tbody,
+.helia-cv tr,
+.helia-cv td {
+  display: block;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0;
+  background: none;
+  overflow: visible;
+  max-width: none;
+  width: auto;
+}
+
+.helia-cv td:empty {
+  display: none;
+}
+
+.helia-cv-section {
+  margin-bottom: 1.1em;
+}
+
+.helia-cv-section > .helia-table > table > tbody > tr {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  column-gap: 1rem;
+}
+
+.helia-cv-section > .helia-table > table > tbody > tr > td:first-child {
+  font-weight: 700;
+}
+
+.helia-cv-item {
+  margin-bottom: 0.9em;
+}
+
+.helia-cv-item > .helia-table > table > tbody > tr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+/* A date never splits inside itself (cv-kind joins its parts with non-breaking spaces), so it
+   breaks only after its dash, or before a year at the end of a label ("Expected / Summer 2027"). */
+.helia-cv-item > .helia-table > table > tbody > tr > td:last-child {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.helia-cv-contact-item {
+  white-space: nowrap;
+}
+
+/* a title that wraps splits into even lines, not a long line and a lone word */
+.helia-cv-item > .helia-table > table > tbody > tr > td:first-child {
+  text-wrap: balance;
+}
+.helia-cv-item p,
+.helia-cv-item li {
+  text-wrap: pretty;
+}
+
+.helia-cv-item p {
+  margin: 0;
+}
+
+.helia-cv-item ul {
+  margin: 0.15em 0 0;
+  padding-left: 1.2em;
+}
+
+@media (max-width: 36rem) {
+  .helia-cv-section > .helia-table > table > tbody > tr {
+    grid-template-columns: 1fr;
+    row-gap: 0.4em;
+  }
+  /* the title keeps its width unless the date is already as narrow as it goes (wrapped at its
+     dash): the title's track grows to its own width out of what the date's narrowest leaves */
+  .helia-cv-item > .helia-table > table > tbody > tr {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(min-content, 1fr);
+    column-gap: 0.75rem;
+  }
+  .helia-cv-item > .helia-table > table > tbody > tr > td:last-child {
+    white-space: normal;
+  }
+  /* the name on one line */
+  .helia-cv-name {
+    font-size: 1.75rem;
+    letter-spacing: 0.02em;
+  }
+  /* header links spaced, without separators that could be left at a line's end */
+  .helia-cv-sep {
+    display: none;
+  }
+  .helia-cv-contact-item {
+    display: inline-block;
+    margin: 0 0.45em;
+  }
+}
+
+/* external links read as plain links on a CV; the site's trailing arrow is left off */
+.helia-cv a.helia-external::after {
+  content: none;
+}
+
+/* the account links in the header carry their logo, as on the home page */
+.helia-cv-contact a[href*="github.com"],
+.helia-cv-contact a[href*="scholar.google"],
+.helia-cv-contact a[href*="orcid.org"] {
+  white-space: nowrap;
+}
+.helia-cv-contact a[href*="github.com"]::before,
+.helia-cv-contact a[href*="scholar.google"]::before,
+.helia-cv-contact a[href*="orcid.org"]::before {
+  content: "";
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.16em;
+  margin-right: 0.35em;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.helia-cv-contact a[href*="github.com"] { --icon: url("icon-github.svg"); }
+.helia-cv-contact a[href*="scholar.google"] { --icon: url("icon-scholar.svg"); }
+.helia-cv-contact a[href*="orcid.org"] { --icon: url("icon-orcid.svg"); }

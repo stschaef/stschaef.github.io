@@ -1,0 +1,1 @@
+heliaSearchData("d/244",{"ericgiovannini":{"id":"ericgiovannini","title":"Eric Giovannini","kind":"person","tags":[],"authors":[],"venue":[],"date":null,"url":"ericgiovannini.html","headings":[],"body":""},"popl":{"id":"popl","title":"POPL","kind":"venue","tags":[],"authors":[],"venue":[],"date":null,"url":"popl.html","headings":[],"body":""}});

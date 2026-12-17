@@ -1,1 +1,1 @@
-heliaSearchData("t/eg",{"egbert":[1060,128,1978,32],"egbertrijke":[1060,32],"egg":[1406,1,1947,129,731,160],"egolf":[954,128,107,32,1,32,1073,32],"egolfverbatim":[1062,32],"egor":[1063,128,1536,32,1,32],"egornamakonov":[1063,32]});
+heliaSearchData("t/eg",{"egbert":[1059,128,1989,32],"egbertrijke":[1059,32],"egg":[1410,1,1954,129,733,160],"egolf":[953,128,107,32,1,32,1076,32],"egolfverbatim":[1061,32],"egor":[1062,128,1545,32,1,32],"egornamakonov":[1062,32]});

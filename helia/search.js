@@ -290,7 +290,7 @@
   // ---------------------------------------------------------------- engine
 
   // `load(key, hash)` resolves to the data of index file `key` ("index",
-  // "t/<shard>", "d/<id>").
+  // "t/<shard>", "d/<bucket>").
   // An entry as the Emacs client's completion lists it (helia-notes--candidate),
   // then its authors' names and its venue, so "krisn yallo" finds a paper.
   function entryLine(e) {
@@ -412,7 +412,7 @@
     this._fzf = null;
     this.manifest = null;
     this.shards = {};
-    this.docs = {};
+    this.bundles = {};
     this.loaded = [];
     this._init = null;
   }
@@ -457,11 +457,15 @@
     return this.shards[key];
   };
 
+  // Document n, out of the bundle of its bucket.
   Engine.prototype.doc = function (n) {
     var m = this.manifest;
     var id = m.ids[n];
-    if (!this.docs[id]) this.docs[id] = this._get("d/" + id, m.hashes[n]);
-    return this.docs[id];
+    var b = m.buckets[n];
+    if (!this.bundles[b]) this.bundles[b] = this._get("d/" + b, m.bundles[b]);
+    return this.bundles[b].then(function (bundle) {
+      return bundle[id];
+    });
   };
 
   function eachPosting(arr, fn) {

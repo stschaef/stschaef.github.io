@@ -428,10 +428,47 @@
     document.addEventListener("click", function () { if (preview) hidePreview(); });
   }
 
+  // The contents box docks beside the article, as a sidebar that stays in
+  // view, whenever the page leaves room for it in the left margin; in a
+  // narrower window it is the folded box above the body again.
+  function installTocDock() {
+    var toc = document.querySelector(".helia-toc.helia-collapsible");
+    var host = toc && toc.parentElement;
+    var details = toc && toc.querySelector("details");
+    if (!details) return;
+    var wasOpen = details.open;
+    // The sidebar takes the margin's width less a gap to the article (wide
+    // enough to clear heading markers a theme hangs in the margin) and an
+    // edge to the window, between 10rem and 16rem; with less room than
+    // that it does not dock.
+    function place() {
+      var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      var gap = 3 * rem, edge = rem;
+      var width = Math.min(16 * rem, host.getBoundingClientRect().left - gap - edge);
+      var dock = width >= 10 * rem;
+      if (dock) {
+        toc.style.setProperty("--helia-toc-width", Math.floor(width) + "px");
+        toc.style.setProperty("--helia-toc-gap", gap + "px");
+      }
+      if (dock === toc.classList.contains("helia-toc-docked")) return;
+      toc.classList.toggle("helia-toc-docked", dock);
+      host.classList.toggle("helia-toc-host", dock);
+      if (dock) {
+        wasOpen = details.open;
+        details.open = true;
+      } else {
+        details.open = wasOpen;
+      }
+    }
+    place();
+    window.addEventListener("resize", place);
+  }
+
   function init() {
     installCopyButtons();
     installPreviews();
     installQuerySort();
+    installTocDock();
     document.addEventListener("click", onSummaryClick);
     document.addEventListener("click", onAnchorClick);
     window.addEventListener("hashchange", revealHash);

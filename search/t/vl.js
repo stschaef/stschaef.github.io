@@ -1,1 +1,1 @@
-heliaSearchData("t/vl",{"vl":[175,32,324,32,310,32,5,32,1741,32,1477,128,210,32],"vlad":[510,32,3521,128],"vladimir":[4028,128,1,128,1,128],"vladimirdonchenko":[4028,32],"vladimirkolmogorov":[4029,32],"vladimirvapnik":[4030,32],"vladtsyrklevich":[4031,32],"vlhcc":[4032,32]});
+heliaSearchData("t/vl",{"vl":[177,32,324,32,307,32,5,32,1750,32,1482,128,210,32],"vlad":[512,32,3532,128],"vladimir":[4041,128,1,128,1,128],"vladimirdonchenko":[4041,32],"vladimirkolmogorov":[4042,32],"vladimirvapnik":[4043,32],"vladtsyrklevich":[4044,32],"vlhcc":[4045,32]});

@@ -1,1 +1,1 @@
-heliaSearchData("t/mn",{"mnist":[3729,1]});
+heliaSearchData("t/mn",{"mnist":[3742,1]});

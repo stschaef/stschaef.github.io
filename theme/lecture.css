@@ -1,0 +1,24 @@
+/* Lecture decks (kinds/lecture-kind.hel): furniture, and the looks a deck picks
+   with `theme:` (the deck runtime adds `.helia-theme-NAME`; `?theme=NAME` on the
+   page overrides it). A look sets the site's --helia-* variables, the scene
+   palette (--helia-scene-*) and the code colours (--helia-code-*). */
+
+.helia-lecture .helia-deck-nav,.helia-lecture .helia-deck-number{display:none}
+.helia-lecture .helia-deck section.helia-slide{padding:16px 24px;justify-content:center;align-items:stretch}
+.helia-lecture .helia-deck section.helia-slide>.helia-scene,.helia-lecture .helia-deck section.helia-slide>.helia-widget,.helia-lecture .helia-deck section.helia-slide>figure{width:100%;margin:0}
+.helia-lecture .helia-deck section.helia-slide h2{font-weight:400;margin-bottom:.3em}
+.helia-lecture .helia-deck .helia-scene-player .helia-scene-svg{max-height:none}
+.helia-lecture .helia-deck .helia-scene-player{margin:0 auto;width:100%}
+.helia-takeaway{margin-top:1em;padding:.5em .9em;border-left:4px solid var(--helia-accent,#1f5f8b);background:color-mix(in srgb,var(--helia-accent,#1f5f8b) 8%,transparent)}
+.helia-aside{color:var(--helia-muted,#5c5c5c);font-size:.8em;margin-top:.6em}
+.helia-pitfall{margin-top:.8em;padding:.4em .9em;border-left:4px solid #d1453b}
+
+/* Dracula. */
+.helia-deck.helia-theme-dracula{--helia-deck-bg:#282a36;--helia-deck-fg:#f8f8f2;--helia-bg:#282a36;--helia-fg:#f8f8f2;--helia-muted:#9ea4c4;--helia-accent:#bd93f9;--helia-border:#44475a;--helia-scene-red:#ff79c6;--helia-scene-yellow:#f1fa8c;--helia-scene-blue:#8be9fd;--helia-scene-green:#50fa7b;--helia-scene-orange:#ffb86c;--helia-scene-purple:#bd93f9;--helia-code-comment:#6272a4;--helia-code-keyword:#ff79c6;--helia-code-constant:#bd93f9;--helia-code-string:#f1fa8c;--helia-code-function:#50fa7b;--helia-code-operator:#ff79c6;--helia-code-other:#8be9fd;font-family:"Avenir Next","Helvetica Neue",system-ui,sans-serif}
+.helia-deck.helia-theme-dracula section.helia-slide h2{color:#bd93f9;font-weight:500}
+.helia-deck.helia-theme-dracula .helia-deck-progress{background:#bd93f9}
+
+/* Catppuccin mocha. */
+.helia-deck.helia-theme-catppuccin{--helia-deck-bg:#1e1e2e;--helia-deck-fg:#cdd6f4;--helia-bg:#1e1e2e;--helia-fg:#cdd6f4;--helia-muted:#a6adc8;--helia-accent:#cba6f7;--helia-border:#45475a;--helia-scene-red:#f38ba8;--helia-scene-yellow:#f9e2af;--helia-scene-blue:#89b4fa;--helia-scene-green:#a6e3a1;--helia-scene-orange:#fab387;--helia-scene-purple:#cba6f7;--helia-code-comment:#6c7086;--helia-code-keyword:#cba6f7;--helia-code-constant:#fab387;--helia-code-string:#a6e3a1;--helia-code-function:#89b4fa;--helia-code-operator:#89dceb;--helia-code-other:#f9e2af;font-family:"Avenir Next","Helvetica Neue",system-ui,sans-serif}
+.helia-deck.helia-theme-catppuccin section.helia-slide h2{color:#cba6f7;font-weight:500}
+.helia-deck.helia-theme-catppuccin .helia-deck-progress{background:#cba6f7}

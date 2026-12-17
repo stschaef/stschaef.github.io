@@ -18,6 +18,11 @@
 <link rel="stylesheet" href="theme/recipe.css">
 <link rel="stylesheet" href="theme/site.css">
 <link rel="stylesheet" href="theme/folio.css">
+<link rel="stylesheet" href="theme/lecture.css">
+<link rel="stylesheet" href="theme/cv.css">
+<link rel="stylesheet" href="theme/twin-peaks.css">
+<link rel="stylesheet" href="theme/field-notes.css">
+<link rel="stylesheet" href="theme/portrait-schemes.css">
 <script defer src="helia/runtime.js"></script>
 <script defer src="helia/search.js"></script>
 <script defer src="theme/glyphcraft.js"></script>
@@ -108,7 +113,7 @@
 <div class="helia-transclusion-body">
 <div class="helia-reference" data-entry="poiret_etal_2026" data-kind="reference">
 <div class="helia-abstract">The correctness of type-checking implementations for proof assistants based on dependent type theory relies on metatheoretical properties that ensure the decidability of typing, some of which require substantial logical strength. Recent mechanizations of such algorithms have highlighted the importance of separating the algorithmic components of the proof - often intricate but requiring relatively low logical strength - from the logical components, which depend on stronger metatheoretical properties, such as normalization or the injectivity of type constructors. In this work, we revisit the logical relations technique and show how it can be used to derive these metatheoretical properties in a direct and uniform way for a core dependent type theory featuring Π-types, N, ⊥ and a universe U. Our presentation yields a compact and conceptually simplified argument that isolates the logically strong reasoning from the algorithmic core. We argue that this approach scales smoothly to richer type theories, and demonstrate this by extending our construction to Exceptional Type Theory (ExcTT), obtaining the first mechanized canonicity proof for this theory.</div>
-<div class="helia-entry-links"><span class="helia-entry-link" data-field="doi"><a class="helia-link helia-external" href="https://doi.org/10.4230/lipics.fscd.2026.26">DOI</a></span></div>
+<div class="helia-entry-links"><span class="helia-entry-link" data-field="doi"><a class="helia-link helia-external" href="https://doi.org/10.4230/lipics.fscd.2026.26">DOI</a></span> · <span class="helia-entry-link" data-field="code"><a class="helia-link helia-external" href="https://gitlab.inria.fr/josselin.poiret/metamltt">Source code</a></span></div>
 </div>
 </div>
 </details>
@@ -118,11 +123,11 @@
 </div>
 <div class="helia-reference-cites helia-collapsible">
 <details open>
-<summary class="helia-group-summary"><span class="helia-group-title">Cites 45 works (4 here)</span></summary>
+<summary class="helia-group-summary"><span class="helia-group-title">Cites 45 works (6 here)</span></summary>
 <div class="helia-group-body">
 <div class="helia-reference-cites-here helia-collapsible">
 <details open>
-<summary class="helia-group-summary"><span class="helia-group-title">With notes (4)</span></summary>
+<summary class="helia-group-summary"><span class="helia-group-title">With notes (6)</span></summary>
 <div class="helia-group-body">
 <section class="helia-transclusion" data-entry="chan-2025-bounded" data-depth="1">
 <details>
@@ -131,6 +136,17 @@
 <div class="helia-reference" data-entry="chan-2025-bounded" data-kind="reference">
 <div class="helia-abstract">In dependent type theory, being able to refer to a type universe as a term itself increases its expressive power, but requires mechanisms in place to prevent Girard’s paradox from introducing logical inconsistency in the presence of type-in-type. The simplest mechanism is a hierarchy of universes indexed by a sequence of levels, typically the naturals. To improve reusability of definitions, they can be made level polymorphic, abstracting over level variables and adding a notion of level expressions. For even more expressive power, level expressions can be made first-class as terms themselves, and level polymorphism is subsumed by dependent functions quantifying over levels. Furthermore, bounded level polymorphism provides more expressivity by being able to explicitly state constraints on level variables. While semantics for first-class levels with constraints are known, syntax and typing rules have not been explicitly written down. Yet pinning down a well-behaved syntax is not trivial; there exist prior type theories with bounded level polymorphism that fail to satisfy subject reduction. In this work, we design an explicit syntax for a type theory with bounded first-class levels, parametrized over arbitrary well-founded sets of levels. We prove the metatheoretic properties of subject reduction, type safety, consistency, and canonicity, entirely mechanized from syntax to semantics in Lean.</div>
 <div class="helia-entry-links"><span class="helia-entry-link" data-field="eprint"><a class="helia-link helia-external" href="https://arxiv.org/abs/2502.20485">arXiv</a></span></div>
+</div>
+</div>
+</details>
+</section>
+<section class="helia-transclusion" data-entry="adjedj-2024-martinlof" data-depth="1">
+<details>
+<summary class="helia-transclusion-summary"><h2 class="helia-transclusion-title" id="adjedj-2024-martinlof"><span class="helia-title">Martin-Löf à la Coq</span>&nbsp;<a class="helia-slug" href="adjedj-2024-martinlof.html">adjedj-2024-martinlof</a><span class="helia-byline"><span class="helia-entry-link" data-entry="cpp">CPP</span> · 2024</span></h2></summary>
+<div class="helia-transclusion-body">
+<div class="helia-reference" data-entry="adjedj-2024-martinlof" data-kind="reference">
+<div class="helia-abstract">We present an extensive mechanization of the metatheory of Martin-Löf Type Theory (MLTT) in the Coq proof assistant. Our development builds on pre-existing work in Agda to show not only the decidability of conversion, but also the decidability of type checking, using an approach guided by bidirectional type checking. From our proof of decidability, we obtain a certified and executable type checker for a full-fledged version of MLTT with support for Π, Σ, ℕ, and Id types, and one universe. Our development does not rely on impredicativity, induction-recursion or any axiom beyond MLTT extended with indexed inductive types and a handful of predicative universes, thus narrowing the gap between the object theory and the metatheory to a mere difference in universes. Furthermore, our formalization choices are geared towards a modular development that relies on Coq’s features, e.g. universe polymorphism and metaprogramming with tactics.</div>
+<div class="helia-entry-links"><span class="helia-entry-link" data-field="doi"><a class="helia-link helia-external" href="https://doi.org/10.1145/3636501.3636951">DOI</a></span> · <span class="helia-entry-link" data-field="eprint"><a class="helia-link helia-external" href="https://arxiv.org/abs/2310.06376">arXiv</a></span> · <span class="helia-entry-link" data-field="code"><a class="helia-link helia-external" href="https://github.com/CoqHott/logrel-coq">Source code</a></span> · <span class="helia-entry-link" data-field="pldb"><a class="helia-link helia-external" href="https://pldb.kirancodes.me/p/conf/cpp/AdjedjLMPP24">pldb</a></span></div>
 </div>
 </div>
 </details>
@@ -157,6 +173,17 @@
 </div>
 </details>
 </section>
+<section class="helia-transclusion" data-entry="abel-2018-decidability" data-depth="1">
+<details>
+<summary class="helia-transclusion-summary"><h2 class="helia-transclusion-title" id="abel-2018-decidability"><span class="helia-title">Decidability of conversion for type theory in type theory</span>&nbsp;<a class="helia-slug" href="abel-2018-decidability.html">abel-2018-decidability</a><span class="helia-byline"><span class="helia-entry-link" data-entry="popl">POPL</span> · 2018</span></h2></summary>
+<div class="helia-transclusion-body">
+<div class="helia-reference" data-entry="abel-2018-decidability" data-kind="reference">
+<div class="helia-abstract">Type theory should be able to handle its own meta-theory, both to justify its foundational claims and to obtain a verified implementation. At the core of a type checker for intensional type theory lies an algorithm to check equality of types, or in other words, to check whether two types are convertible. We have formalized in Agda a practical conversion checking algorithm for a dependent type theory with one universe à la Russell, natural numbers, and η-equality for Π types. We prove the algorithm correct via a Kripke logical relation parameterized by a suitable notion of equivalence of terms. We then instantiate the parameterized fundamental lemma twice: once to obtain canonicity and injectivity of type formers, and once again to prove the completeness of the algorithm. Our proof relies on inductive-recursive definitions, but not on the uniqueness of identity proofs. Thus, it is valid in variants of intensional Martin-Löf Type Theory as long as they support induction-recursion, for instance, Extensional, Observational, or Homotopy Type Theory.</div>
+<div class="helia-entry-links"><span class="helia-entry-link" data-field="doi"><a class="helia-link helia-external" href="https://doi.org/10.1145/3158111">DOI</a></span> · <span class="helia-entry-link" data-field="code"><a class="helia-link helia-external" href="https://github.com/mr-ohman/logrel-mltt">Source code</a></span> · <span class="helia-entry-link" data-field="pldb"><a class="helia-link helia-external" href="https://pldb.kirancodes.me/p/journals/pacmpl/0001OV18">pldb</a></span></div>
+</div>
+</div>
+</details>
+</section>
 <section class="helia-transclusion" data-entry="hottbook" data-depth="1">
 <details>
 <summary class="helia-transclusion-summary"><h2 class="helia-transclusion-title" id="hottbook"><span class="helia-title">Homotopy Type Theory: Univalent Foundations of Mathematics</span>&nbsp;<a class="helia-slug" href="hottbook.html">hottbook</a><span class="helia-byline"><span class="helia-entry-link" data-entry="arxiv">arXiv</span> · 2013</span></h2></summary>
@@ -172,7 +199,7 @@
 </div>
 <div class="helia-reference-cites-away helia-collapsible">
 <details open>
-<summary class="helia-group-summary"><span class="helia-group-title">External (41)</span></summary>
+<summary class="helia-group-summary"><span class="helia-group-title">External (39)</span></summary>
 <div class="helia-group-body">
 <ul>
 <li><a class="helia-link helia-external" href="https://doi.org/10.5281/zenodo.17340136">An Agda Formalisation of a Graded Modal Type Theory with First-Class Universe Levels and Erasure</a> (2025)</li>
@@ -183,7 +210,6 @@
 <li>Agda User Manual Release 2.8.0 (2025)</li>
 <li>The Lean Language Reference (2025)</li>
 <li>The Rocq Prover Reference Manual Release 9.0.0 (2025)</li>
-<li><a class="helia-link helia-external" href="https://doi.org/10.1145/3636501.3636951">Martin-Löf à la Coq</a> (2024)</li>
 <li><a class="helia-link helia-external" href="https://doi.org/10.1145/3706056">Correct and Complete Type Checking and Certified Erasure for Coq , in Coq</a> (2024)</li>
 <li><a class="helia-link helia-external" href="https://arxiv.org/abs/2212.03284">Type Theory with Explicit Universe Polymorphism (revised and extended version)</a> (2024)</li>
 <li><a class="helia-link helia-external" href="https://doi.org/10.1145/3607862">A Graded Modal Dependent Type Theory with a Universe and Erasure, Formalized</a> (2023)</li>
@@ -195,7 +221,6 @@
 <li><a class="helia-link helia-external" href="https://doi.org/10.1145/3331554.3342604">Generic level polymorphic n-ary functions</a> (2019)</li>
 <li><a class="helia-link helia-external" href="https://doi.org/10.1016/j.tcs.2019.01.015">Canonicity and normalization for dependent type theory</a> (2019)</li>
 <li><a class="helia-link helia-external" href="https://doi.org/10.48550/arxiv.1902.08848">Algebraic Type Theory and Universe Hierarchies</a> (2019)</li>
-<li><a class="helia-link helia-external" href="https://doi.org/10.1145/3158111">Decidability of conversion for type theory in type theory</a> (2017)</li>
 <li><a class="helia-link helia-external" href="https://doi.org/10.23638/lmcs-13(4:1)2017">Normalisation by Evaluation for Type Theory, in Type Theory</a> (2017)</li>
 <li><a class="helia-link helia-external" href="https://doi.org/10.1145/2837614.2837638">Type theory in type theory using quotient inductive types</a> (2016)</li>
 <li><a class="helia-link helia-external" href="https://doi.org/10.1007/978-3-319-08970-6_32">Universe Polymorphism in Coq</a> (2014)</li>

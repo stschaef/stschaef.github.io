@@ -1,1 +1,0 @@
-heliaSearchData("d/topos-misc-macros",{"id":"topos-misc-macros","title":"Recipe Kind","kind":"note","tags":[],"authors":[],"venue":[],"date":null,"url":"topos-misc-macros.html","headings":[],"body":""});

@@ -1,0 +1,150 @@
+@import url("https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Space+Grotesk:wght@500;700&family=Monoton&display=swap");
+
+/* Portrait schemes: three Folio schemes drawn from the home page's portrait (assets/profile.png),
+   chosen from the ⚙ panel ("coneflower", "neon-mask", "zine" in theme/folio.js SCHEMES). Every
+   rule is scoped to its scheme, so the other schemes are untouched. Each keeps one colour scheme
+   whatever the system's light or dark setting: Coneflower and Zine are light, so the page matches
+   the portrait's pink; Neon Mask is dark. */
+
+/* ======================================================================================
+   1. Coneflower: the page is the portrait's own pink, so the photo has no edge at all
+   ====================================================================================== */
+:root[data-folio-scheme="coneflower"]:not([data-theme="__folio"]),
+html:root[data-folio-scheme="coneflower"]:not([data-theme="__folio"]) {
+  color-scheme: light;
+  --paper: #ffcdc1; --ink: #34191d; --muted: #753c31; --rule: #e99a8c;
+  --code-bg: #ffdcd2;
+  --accent: #b01473; --accent-2: #616d35; --accent-3: #d4895f; --accent-4: #bb595e; --accent-5: #8a5a1f;
+  --box-rule: 2px solid #b01473;
+  --hl-comment: #753c31; --hl-keyword: #b01473; --hl-storage: #616d35; --hl-string: #616d35; --hl-operator: #bb595e;
+  --hl-constant: #bb595e; --hl-number: #bb595e; --hl-function: #a5512e; --hl-type: #8a5a1f; --hl-variable: #34191d;
+  --hl-parameter: #8a5a1f; --hl-punctuation: #753c31; --hl-tag: #b01473; --hl-attribute: #8a5a1f; --hl-support: #a5512e;
+}
+:root[data-folio-scheme="coneflower"] ::selection { background: #b01473; color: #ffe9d0; }
+/* the photo melts into the page: no frame, larger, and the hero without its box */
+:root[data-folio-scheme="coneflower"] .helia-home-hero {
+  border: none !important; padding-top: .5rem !important; gap: 0 1.6rem !important; align-items: center !important;
+}
+:root[data-folio-scheme="coneflower"] .helia-home-hero > p:has(> .helia-home-photo) { outline: none !important; }
+:root[data-folio-scheme="coneflower"] .helia-home-photo { width: 16rem !important; margin: 0 !important; }
+:root[data-folio-scheme="coneflower"] .helia-home-name { color: var(--accent) !important; }
+:root[data-folio-scheme="coneflower"] .helia-home-hero > .helia-home-links { border-top: 2px dotted var(--accent-2) !important; }
+:root[data-folio-scheme="coneflower"] .helia-home-links a.helia-link { color: var(--accent-2) !important; }
+:root[data-folio-scheme="coneflower"] .helia-home-links a.helia-link:hover { color: var(--accent) !important; }
+/* the top bar on the same pink, with a magenta hairline */
+:root[data-folio-scheme="coneflower"] .helia-topbar { background: var(--paper) !important; border-bottom: 1px solid var(--accent) !important; }
+
+/* ======================================================================================
+   2. Neon Mask: the face paint on black: hot pink, acid green, cream; a glitched frame
+   ====================================================================================== */
+:root[data-folio-scheme="neon-mask"]:not([data-theme="__folio"]),
+html:root[data-folio-scheme="neon-mask"]:not([data-theme="__folio"]) {
+  color-scheme: dark;
+  --paper: #0c0608; --ink: #ffe9d0; --muted: #c9a99a; --rule: #4a2a30;
+  --code-bg: #1a0f12;
+  --accent: #ff4fa3; --accent-2: #b6e34a; --accent-3: #ffb879; --accent-4: #6fd6e6; --accent-5: #ffcdc1;
+  --box-rule: 1px solid #ff4fa3;
+  --helia-link-decoration: color-mix(in srgb, #b6e34a 70%, transparent);
+  --hl-comment: #c9a99a; --hl-keyword: #ff4fa3; --hl-storage: #b6e34a; --hl-string: #b6e34a; --hl-operator: #6fd6e6;
+  --hl-constant: #6fd6e6; --hl-number: #6fd6e6; --hl-function: #ffb879; --hl-type: #ffcdc1; --hl-variable: #ffe9d0;
+  --hl-parameter: #ffcdc1; --hl-punctuation: #c9a99a; --hl-tag: #ff4fa3; --hl-attribute: #ffb879; --hl-support: #6fd6e6;
+}
+/* faint scanlines over the whole page, like the stripes across the eyes */
+:root[data-folio-scheme="neon-mask"] body {
+  background-image: repeating-linear-gradient(0deg, rgba(255, 79, 163, .035) 0 1px, transparent 1px 4px);
+}
+:root[data-folio-scheme="neon-mask"] ::selection { background: #b6e34a; color: #0c0608; }
+/* the photo misregistered: a pink and a green copy of its frame, offset either way */
+:root[data-folio-scheme="neon-mask"] .helia-home-hero > p:has(> .helia-home-photo) {
+  outline: none !important;
+  box-shadow: -7px -7px 0 #ff4fa3, 7px 7px 0 #b6e34a, 0 0 2.5rem rgba(255, 79, 163, .45);
+}
+:root[data-folio-scheme="neon-mask"] .helia-home-photo { width: 13rem !important; margin: 0 !important; }
+:root[data-folio-scheme="neon-mask"] .helia-home-hero {
+  border: 1px solid #ff4fa3 !important; box-shadow: 0 0 0 4px #0c0608, 0 0 0 5px #b6e34a; gap: 0 2.6rem !important; padding: 2.4rem 2.2rem 1.8rem !important;
+}
+/* titles split into pink and green, a little off register */
+:root[data-folio-scheme="neon-mask"] .helia-home-name,
+:root[data-folio-scheme="neon-mask"] .helia-header .helia-heading {
+  color: var(--ink) !important;
+  text-shadow: -2px 0 #ff4fa3, 2px 0 #b6e34a;
+}
+:root[data-folio-scheme="neon-mask"] h2.helia-heading { color: var(--accent-2) !important; }
+:root[data-folio-scheme="neon-mask"] a:hover { color: var(--accent) !important; }
+:root[data-folio-scheme="neon-mask"] .helia-topbar { background: #0c0608 !important; border-bottom: 1px solid #ff4fa3 !important; }
+:root[data-folio-scheme="neon-mask"] .helia-home-hero > .helia-home-links { border-top: 1px dashed #b6e34a !important; }
+
+/* ======================================================================================
+   3. Zine: cut-and-paste. A pink card on cream, hard black shadows, sticker headings
+   ====================================================================================== */
+:root[data-folio-scheme="zine"]:not([data-theme="__folio"]),
+html:root[data-folio-scheme="zine"]:not([data-theme="__folio"]) {
+  color-scheme: light;
+  --paper: #ffe9d0; --ink: #0c0608; --muted: #5a3a30; --rule: #0c0608;
+  --code-bg: #ffdcc4;
+  --accent: #b01473; --accent-2: #616d35; --accent-3: #d4895f; --accent-4: #bb595e; --accent-5: #0c0608;
+  --head-font: "Space Grotesk", sans-serif; --head-variant: normal; --head-weight: 700;
+  --box-rule: 3px solid #0c0608;
+  --hl-comment: #5a3a30; --hl-keyword: #b01473; --hl-storage: #616d35; --hl-string: #616d35; --hl-operator: #bb595e;
+  --hl-constant: #bb595e; --hl-number: #bb595e; --hl-function: #a5512e; --hl-type: #616d35; --hl-variable: #0c0608;
+  --hl-parameter: #a5512e; --hl-punctuation: #5a3a30; --hl-tag: #b01473; --hl-attribute: #a5512e; --hl-support: #a5512e;
+}
+:root[data-folio-scheme="zine"] .glyph-layer { display: none !important; }
+:root[data-folio-scheme="zine"] ::selection { background: #0c0608; color: #ffcdc1; }
+/* the hero: a pink card pasted on, hard shadow */
+:root[data-folio-scheme="zine"] .helia-home-hero {
+  background: #ffcdc1; border: 3px solid #0c0608 !important; box-shadow: 9px 9px 0 #0c0608;
+  rotate: -.6deg; gap: 0 2rem !important; align-items: center !important;
+}
+:root[data-folio-scheme="zine"] .helia-home-hero > * { rotate: .6deg; }
+:root[data-folio-scheme="zine"] .helia-home-hero > p:has(> .helia-home-photo) {
+  outline: none !important; border: 3px solid #0c0608; box-shadow: 5px 5px 0 #b01473; rotate: -3deg !important; background: #ffcdc1;
+}
+:root[data-folio-scheme="zine"] .helia-home-photo { width: 13rem !important; margin: 0 !important; }
+/* the name in the portrait's ransom-note lettering: a chunky first letter on its own tag */
+:root[data-folio-scheme="zine"] .helia-home-name {
+  font-family: "Rubik Mono One", sans-serif !important; font-size: 2.1rem !important; letter-spacing: -.02em;
+  color: #0c0608 !important; text-transform: uppercase;
+}
+:root[data-folio-scheme="zine"] .helia-home-name::first-letter {
+  background: #b01473; color: #ffe9d0; padding: 0 .12em; margin-right: .05em; border: 2px solid #0c0608;
+}
+/* page titles and section heads as black stickers, slightly askew */
+:root[data-folio-scheme="zine"] .helia-header .helia-heading {
+  font-family: "Rubik Mono One", sans-serif !important; text-transform: uppercase; letter-spacing: -.01em;
+  font-size: calc(var(--title-size) * .7) !important; line-height: 1.2 !important;
+}
+:root[data-folio-scheme="zine"] h2.helia-heading {
+  display: inline-block; background: #0c0608; color: #ffcdc1 !important; padding: .15em .55em !important;
+  font-family: "Rubik Mono One", sans-serif !important; font-size: 1.05rem !important; text-transform: uppercase;
+  rotate: -1.2deg; box-shadow: 4px 4px 0 #b01473;
+}
+:root[data-folio-scheme="zine"] .helia-article:has(.helia-home-hero) .helia-heading-section[data-level="1"] > details > .helia-heading-summary > h2::before { color: #bdcc93 !important; }
+:root[data-folio-scheme="zine"] a { text-decoration-thickness: 2px; text-decoration-color: #b01473; }
+:root[data-folio-scheme="zine"] a:hover { background: #ffcdc1; }
+:root[data-folio-scheme="zine"] .helia-topbar { background: #0c0608 !important; }
+:root[data-folio-scheme="zine"] .helia-topbar, :root[data-folio-scheme="zine"] .helia-topbar a { color: #ffcdc1 !important; }
+:root[data-folio-scheme="zine"] .helia-home-hero > .helia-home-links { border-top: 3px solid #0c0608 !important; }
+
+@media (max-width: 640px) {
+  :root[data-folio-scheme="coneflower"] .helia-home-photo { width: 12rem !important; margin: 0 auto 1rem !important; }
+  :root[data-folio-scheme="neon-mask"] .helia-home-hero > p:has(> .helia-home-photo),
+  :root[data-folio-scheme="zine"] .helia-home-hero > p:has(> .helia-home-photo) { margin: 0 auto 1.4rem !important; }
+}
+
+/* ---- the masthead name (the site's big name over the nav) in each scheme's lettering ---- */
+:root[data-folio-scheme="neon-mask"] .folio-masthead-name {
+  color: var(--ink) !important; text-shadow: -3px 0 #ff4fa3, 3px 0 #b6e34a, 0 0 1.2rem rgba(255, 79, 163, .55);
+}
+:root[data-folio-scheme="neon-mask"] .folio-masthead-nav a:hover { color: var(--accent-2) !important; }
+:root[data-folio-scheme="zine"] .folio-masthead-name {
+  font-family: "Rubik Mono One", sans-serif !important; text-transform: uppercase; letter-spacing: -.02em;
+  font-size: clamp(1.6rem, 4.6vw, 2.8rem) !important; color: #0c0608 !important;
+}
+/* ransom-note letters, as in the portrait: the first letter of each word cut out and pasted on */
+:root[data-folio-scheme="zine"] .folio-masthead-name::first-letter {
+  background: #b01473; color: #ffe9d0; border: 3px solid #0c0608; padding: 0 .1em; margin-right: .04em;
+}
+:root[data-folio-scheme="zine"] .folio-masthead-name:hover { color: #b01473 !important; }
+:root[data-folio-scheme="zine"] .folio-masthead-nav a { font-family: "Space Grotesk", sans-serif !important; font-weight: 700; }
+:root[data-folio-scheme="zine"] .folio-masthead-nav a:hover { background: #0c0608; color: #ffcdc1 !important; }

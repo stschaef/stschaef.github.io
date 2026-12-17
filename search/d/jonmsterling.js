@@ -1,1 +1,0 @@
-heliaSearchData("d/jonmsterling",{"id":"jonmsterling","title":"Jon Sterling","kind":"person","tags":["synthetic-tait-computability"],"authors":[],"venue":[],"date":null,"url":"jonmsterling.html","headings":[],"body":"Associate Professor in Logical Foundations and Formal Methods at University of Cambridge."});

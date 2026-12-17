@@ -18,6 +18,11 @@
 <link rel="stylesheet" href="theme/recipe.css">
 <link rel="stylesheet" href="theme/site.css">
 <link rel="stylesheet" href="theme/folio.css">
+<link rel="stylesheet" href="theme/lecture.css">
+<link rel="stylesheet" href="theme/cv.css">
+<link rel="stylesheet" href="theme/twin-peaks.css">
+<link rel="stylesheet" href="theme/field-notes.css">
+<link rel="stylesheet" href="theme/portrait-schemes.css">
 <script defer src="helia/runtime.js"></script>
 <script defer src="helia/search.js"></script>
 <script defer src="theme/glyphcraft.js"></script>
@@ -36,15 +41,13 @@
 <div class="helia-meta"><span class="helia-date">2026-07-19</span> · <span class="helia-author"><a class="helia-entry-link" href="stevenschaefer.html" data-entry="stevenschaefer">Steven Schaefer</a></span> · <span class="helia-tags"><span class="helia-tag" data-tag="displayed-category-theory"><a class="helia-entry-link" href="tag-displayed-category-theory.html" data-entry="tag-displayed-category-theory">displayed-category-theory</a></span> <span class="helia-tag" data-tag="category-theory"><a class="helia-entry-link" href="tag-category-theory.html" data-entry="tag-category-theory">category-theory</a></span> <span class="helia-tag" data-tag="F-algebra"><a class="helia-entry-link" href="tag-F-algebra.html" data-entry="tag-F-algebra">F-algebra</a></span></span></div>
 </header>
 <div class="helia-body">
-<p>Fix an endofunctor <span class="helia-math helia-math-inline helia-mathml"><math><mi>𝐹</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝒞︀</mi><mo stretchy="false">→</mo><mi>𝒞︀</mi></math></span>. Coalgebras require no new construction: a coalgebra is an <a class="helia-entry-link" href="algebras-displayed.html" data-entry="algebras-displayed">algebra</a> in the opposite category. Define</p>
+<p>Fix an endofunctor <span class="helia-math helia-math-inline helia-mathml"><math><mi>𝐹</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝒞︀</mi><mo stretchy="false">→</mo><mi>𝒞︀</mi></math></span>. A coalgebra is an <a class="helia-entry-link" href="algebras-displayed.html" data-entry="algebras-displayed">algebra</a> in the opposite category. Define</p>
 <div class="helia-math helia-math-display helia-mathml"><math display="block"><mtext>CoalgStr</mtext><mspace width="0.2222em"/><mrow><mo stretchy="false">(</mo><mi>𝐹</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mtext>AlgStr</mtext><mspace width="0.2222em"/><mrow><mo stretchy="false">(</mo><msup><mi>𝐹</mi><mtext>op</mtext></msup><mo stretchy="false">)</mo></mrow><mo rspace="0em">,</mo></math></div>
 <p>a displayed category over <span class="helia-math helia-math-inline helia-mathml"><math><msup><mi>𝒞︀</mi><mtext>op</mtext></msup></math></span>, where <span class="helia-math helia-math-inline helia-mathml"><math><msup><mi>𝐹</mi><mtext>op</mtext></msup><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><msup><mi>𝒞︀</mi><mtext>op</mtext></msup><mo stretchy="false">→</mo><msup><mi>𝒞︀</mi><mtext>op</mtext></msup></math></span> is <span class="helia-math helia-math-inline helia-mathml"><math><mi>𝐹</mi></math></span> acting on the opposite category.</p>
-<p>Concretely, over an object <span class="helia-math helia-math-inline helia-mathml"><math><mi>𝑥</mi></math></span> a displayed object is a structure map</p>
+<p>Concretely, over an object <span class="helia-math helia-math-inline helia-mathml"><math><mi>𝑥</mi></math></span> a displayed object is an <span class="helia-math helia-math-inline helia-mathml"><math><mi>𝐹</mi></math></span>-coalgebra</p>
 <div class="helia-math helia-math-display helia-mathml"><math display="block"><mi>𝛾</mi><mo>∈</mo><mi>𝒞︀</mi><mrow><mo stretchy="false">(</mo><mrow><mi>𝑥</mi><mo>,</mo><mi>𝐹</mi><mi>𝑥</mi></mrow><mo stretchy="false">)</mo></mrow><mi>.</mi></math></div>
 <p>The category of coalgebras is the opposite of the <a class="helia-entry-link" href="total-category.html" data-entry="total-category">total category</a>:</p>
 <div class="helia-math helia-math-display helia-mathml"><math display="block"><mtext>Coalg</mtext><mspace width="0.2222em"/><mrow><mo stretchy="false">(</mo><mi>𝐹</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mrow><mo lspace="0em">∫</mo><mtext>CoalgStr</mtext><mspace width="0.2222em"/><mrow><mo stretchy="false">(</mo><mi>𝐹</mi><mo stretchy="false">)</mo></mrow></mrow><mo stretchy="false">)</mo></mrow><mtext>op</mtext></msup><mi>.</mi></math></div>
-<p>The outer opposite returns morphisms to the direction of <span class="helia-math helia-math-inline helia-mathml"><math><mi>𝒞︀</mi></math></span>: a morphism <span class="helia-math helia-math-inline helia-mathml"><math><mrow><mo stretchy="false">(</mo><mrow><mi>𝑥</mi><mo>,</mo><mi>𝛾</mi></mrow><mo stretchy="false">)</mo></mrow><mo stretchy="false">→</mo><mrow><mo stretchy="false">(</mo><mrow><mi>𝑦</mi><mo>,</mo><mi>𝛿</mi></mrow><mo stretchy="false">)</mo></mrow></math></span> is a map <span class="helia-math helia-math-inline helia-mathml"><math><mi>𝑓</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝑥</mi><mo stretchy="false">→</mo><mi>𝑦</mi></math></span> with</p>
-<div class="helia-math helia-math-display helia-mathml"><math display="block"><mi>𝑓</mi><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">⋆</mo><mi>𝛿</mi><mo>=</mo><mi>𝛾</mi><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">⋆</mo><mi>𝐹</mi><mi>𝑓</mi><mi>.</mi></math></div>
 </div>
 <footer class="helia-footer">
 <div class="helia-backlinks helia-collapsible">
@@ -53,10 +56,7 @@
 </summary>
 <div class="helia-group-body">
 <ul>
-<li><a class="helia-entry-link" href="corecursive-algebra.html" data-entry="corecursive-algebra">Corecursive algebra</a></li>
 <li><a class="helia-entry-link" href="hylomorphism.html" data-entry="hylomorphism">Hylomorphism</a></li>
-<li><a class="helia-entry-link" href="hylomorphism-profunctor.html" data-entry="hylomorphism-profunctor">The hylomorphism profunctor</a></li>
-<li><a class="helia-entry-link" href="recursive-coalgebra.html" data-entry="recursive-coalgebra">Recursive coalgebra</a></li>
 <li><a class="helia-entry-link" href="co-eilenberg-moore-displayed.html" data-entry="co-eilenberg-moore-displayed">The co-Eilenberg–Moore category as a displayed category</a></li>
 <li><a class="helia-entry-link" href="terminal-coalgebra.html" data-entry="terminal-coalgebra">Terminal coalgebra</a></li>
 </ul>
@@ -82,22 +82,6 @@
 <li><a class="helia-entry-link" href="displayed-total-category.html" data-entry="displayed-total-category">Displayed Total Category</a> <span class="helia-related-tags"><a class="helia-entry-link" href="tag-displayed-category-theory.html" data-entry="tag-displayed-category-theory">#displayed-category-theory</a></span></li>
 <li><a class="helia-entry-link" href="fiber-category.html" data-entry="fiber-category">Fiber Category</a> <span class="helia-related-tags"><a class="helia-entry-link" href="tag-displayed-category-theory.html" data-entry="tag-displayed-category-theory">#displayed-category-theory</a></span></li>
 </ul>
-</div>
-</details>
-</div>
-<div class="helia-definitions helia-collapsible">
-<details>
-<summary class="helia-group-summary"><h3 class="helia-heading">Definitions</h3>
-</summary>
-<div class="helia-group-body">
-<div class="helia-def" data-name="Coalg" data-kind="value">
-<div class="helia-def-head"><span class="helia-def-name"><code class="helia-raw-inline">Coalg</code></span> <span class="helia-def-kind" data-kind="value">value</span></div>
-<details class="helia-code" open><summary class="helia-code-summary"><span class="helia-code-lang">typst</span> · <span class="helia-code-lines">1 line</span></summary><pre class="helia-raw"><code class="language-typst"><span class="hl-source hl-typst"><span class="hl-keyword hl-typst">#</span><span class="hl-keyword hl-typst">let</span> Coalg <span class="hl-keyword hl-operator hl-typst">=</span> <span class="hl-punctuation hl-typst">[</span><span class="hl-punctuation hl-definition hl-math hl-typst">$</span><span class="hl-string hl-quoted hl-double hl-typst">&quot;Coalg&quot;</span><span class="hl-punctuation hl-definition hl-math hl-typst">$</span><span class="hl-punctuation hl-typst">]</span></span></code></pre></details>
-</div>
-<div class="helia-def" data-name="CoalgStr" data-kind="value">
-<div class="helia-def-head"><span class="helia-def-name"><code class="helia-raw-inline">CoalgStr</code></span> <span class="helia-def-kind" data-kind="value">value</span></div>
-<details class="helia-code" open><summary class="helia-code-summary"><span class="helia-code-lang">typst</span> · <span class="helia-code-lines">1 line</span></summary><pre class="helia-raw"><code class="language-typst"><span class="hl-source hl-typst"><span class="hl-keyword hl-typst">#</span><span class="hl-keyword hl-typst">let</span> CoalgStr <span class="hl-keyword hl-operator hl-typst">=</span> <span class="hl-punctuation hl-typst">[</span><span class="hl-punctuation hl-definition hl-math hl-typst">$</span><span class="hl-string hl-quoted hl-double hl-typst">&quot;CoalgStr&quot;</span><span class="hl-punctuation hl-definition hl-math hl-typst">$</span><span class="hl-punctuation hl-typst">]</span></span></code></pre></details>
-</div>
 </div>
 </details>
 </div>
