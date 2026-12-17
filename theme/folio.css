@@ -681,3 +681,15 @@ html.folio-plain .folio-masthead-art, html.glyph-no-margins .folio-masthead-art 
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .helia-meta:has(.folio-id) { flex-wrap: wrap; }
 .helia-meta .folio-id { white-space: normal !important; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+
+/* ---- an embedded PDF's way out: "Open in new tab · Full screen" above its frame (pdf-tools.js) ---- */
+.pdf-tools { margin: .6em 0 -1em; text-align: right; font-family: var(--mono, monospace); font-size: .8rem;
+  letter-spacing: .04em; color: var(--muted); }
+.pdf-tools a, .pdf-tools button { font: inherit; letter-spacing: inherit; color: var(--ink); background: none; border: 0;
+  padding: 0; cursor: pointer; text-decoration: underline solid var(--accent); text-decoration-thickness: 2px;
+  text-underline-offset: .2em; }
+.pdf-tools a:hover, .pdf-tools button:hover { color: var(--accent); }
+.helia-pdf:fullscreen { margin: 0 !important; width: 100vw !important; height: 100vh; outline: 0; background: var(--paper); }
+.helia-pdf:fullscreen object { width: 100% !important; height: 100% !important; }
+.helia-pdf:-webkit-full-screen { margin: 0 !important; width: 100vw !important; height: 100vh; outline: 0; }
+.helia-pdf:-webkit-full-screen object { width: 100% !important; height: 100% !important; }
