@@ -202,7 +202,7 @@ html:root[data-folio-scheme="rubric-night"]:not([data-theme="__folio"]) {
 :root[data-folio-layout="ledger"] .helia-home-name { display: none !important; }
 
 /* ---- the sections: columns; gwern's small-caps heads over a rule, the first letter rubricated ---- */
-:root[data-folio-layout="ledger"] .helia-home-sections { grid-area: sec; columns: 3 20rem; column-gap: 2.4rem; column-rule: 1px solid var(--rule);
+:root[data-folio-layout="ledger"] .helia-home-sections { grid-area: sec;
   padding: 0 var(--ledger-inset); margin: 0; border-top: 2px solid var(--ink); padding-top: 1rem; }
 :root[data-folio-layout="ledger"] .helia-home-sections > .helia-heading-section { max-width: none !important; margin: 0 0 1.6rem !important; padding: 0; break-inside: avoid;
   border: 0; animation: ledger-in .55s cubic-bezier(.2, .7, .2, 1) both; }
@@ -224,15 +224,17 @@ html:root[data-folio-scheme="rubric-night"]:not([data-theme="__folio"]) {
 :root[data-folio-layout="ledger"] .helia-home-sections p { margin: 0 0 .5em !important; }
 :root[data-folio-layout="ledger"] .helia-home-sections .helia-slug { display: none !important; }
 
-/* the sections keep their columns: Research Interests and Publications, then Talks, then Teaching and
-   Navigating (a balanced flow moved them between columns whenever one folded or the width changed) */
-:root[data-folio-layout="ledger"] .helia-home-sections { container: ledger-sections / inline-size; }
-@container ledger-sections (min-width: 42.4rem) {
-  :root[data-folio-layout="ledger"] .helia-home-sections > .helia-heading-section:nth-child(3) { break-before: column; -webkit-column-break-before: always; }
-}
-@container ledger-sections (min-width: 64.8rem) {
-  :root[data-folio-layout="ledger"] .helia-home-sections > .helia-heading-section:nth-child(4) { break-before: column; -webkit-column-break-before: always; }
-}
+/* two columns, laid out by theme/ledger-home.js: each section keeps its column (rows of 4px, each
+   section spanning its height), so a fold moves nothing else; a rule runs between them */
+:root[data-folio-layout="ledger"] .helia-home-sections[data-ledger-cols="2"] { display: grid; grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 4px; column-gap: 3.2rem; align-items: start;
+  background: linear-gradient(var(--rule), var(--rule)) 50% 1rem / 1px calc(100% - 1rem) no-repeat; }
+:root[data-folio-layout="ledger"] .helia-home-sections[data-ledger-cols="2"] > .helia-heading-section { min-width: 0; }
+
+/* an entry's title opens its note (theme/ledger-home.js) */
+:root[data-folio-layout="ledger"] .helia-home-sections a.ledger-entry-open { color: inherit; text-decoration: underline 2px;
+  text-decoration-color: color-mix(in srgb, var(--sec, var(--accent)) 75%, transparent); text-underline-offset: .22em; text-decoration-skip-ink: auto; }
+:root[data-folio-layout="ledger"] .helia-home-sections a.ledger-entry-open:hover { color: var(--sec, var(--accent)); text-decoration-color: currentColor; }
 
 @media (prefers-reduced-motion: reduce) {
   :root[data-folio-layout="ledger"] .helia-home-sections > .helia-heading-section,

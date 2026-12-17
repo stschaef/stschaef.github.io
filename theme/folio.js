@@ -182,6 +182,7 @@
     return true;
   }
   function place(L, el, x, y) {
+    if (L._tag) el.classList.add.apply(el.classList, L._tag);
     el.style.position = "absolute";
     el.style.lineHeight = "1";
     if (!centreOnInk(L, el)) el.style.translate = "-50% -50%";
@@ -397,6 +398,29 @@
       growSheets(doc, o, band);
     }, { timeout: 4000 });
   }
+  // Round the text the sheets leave holes where whole pieces were left out; the gasket fills them
+  // (o._fill: packing only round what is there), a stretch at a time in idle moments.
+  function fillSheets(L, doc, o) {
+    const S = L._sheet; if (!S) return;
+    // (the text measured again first: lines can reflow after the build without the page's
+    // height changing, a late font or math-glue.js, and what now lies on them is masked)
+    o._textBoxes = L._textBoxes = textBoxes(doc, doc.defaultView.scrollY); keepClear(doc, L);
+    const o2 = Object.assign({}, o, { _fill: true, seed: o.seed + "|fill|" + (L._fillGen = (L._fillGen || 0) + 1) });
+    const side = { x: S.x0 + S.band / 2, dir: 1, key: "R", edge: S.x0 }, base = 22 * o.size, H = S.to, STEP = 1200;
+    const w = doc.defaultView, sy = w.scrollY || 0, idle = w.requestIdleCallback || (f => setTimeout(f, 16));
+    const spans = []; for (let a = S.top; a < H - 20; a += STEP) spans.push([a, Math.min(H - 20, a + STEP)]);
+    spans.sort((p, q) => Math.abs(p[0] - sy) - Math.abs(q[0] - sy));   // the screen in view first
+    const gen = L._fillGen;
+    const next = () => {
+      if (L._sheet !== S || L._fillGen !== gen || !L.isConnected) return;
+      const sp = spans.shift(); if (!sp) { keepClear(doc, L); if (o.onBuild) o.onBuild(); return; }
+      L._tag = ["glyph-sh", "glyph-fill"]; try { structured(L, doc, o2, side, sp[0], sp[1], H, S.band, base); } finally { L._tag = null; }
+      if (o.onBuild) o.onBuild();
+      idle(next);
+    };
+    idle(next);
+  }
+
   // lay the sheets down the page from y0 (a first call) or on from where the last call stopped;
   // a piece touching the text (o._textBoxes) or a reserved spot is left out whole. The bands on
   // screen are filled at once, the rest in idle moments.
@@ -441,8 +465,9 @@
     if (!L.isConnected) { for (const i of [...html.keys()]) put(i); return; }
     const later = [...html.keys()].sort((a, b) => Math.abs(a * CHUNK - sy) - Math.abs(b * CHUNK - sy));
     const idle = w.requestIdleCallback || (f => setTimeout(f, 16));
-    const next = () => { const i = later.shift(); if (i == null) return; put(i); if (o.onBuild) o.onBuild(); idle(next); };
-    if (later.length) idle(next);
+    // (once every band is down, the holes round the text are filled)
+    const next = () => { if (L._sheet !== S) return; const i = later.shift(); if (i == null) { fillSheets(L, doc, o); return; } put(i); if (o.onBuild) o.onBuild(); idle(next); };
+    idle(next);
   }
 
   // Stowaways, placed by the time-seeded rng so they move between visits: two cats (ᓚᘏᗢ, one
@@ -1340,13 +1365,36 @@
         // (a block's maximum changes only if its farthest point was lowered)
         for (let b = Math.floor(j0 / BR); b <= Math.floor(j1 / BR); b++) if (!measured || dist[barg[b]] < bmax[b]) reblock(b);
       };
+      // Filling round what is already there (o._fill: the sheets, laid round the text): every glyph,
+      // the text and the reserved spots are marked on the grid at once and the field is the exact
+      // distance to the nearest mark (a two-pass distance transform), not thousands of obstacle() calls.
+      if (o._fill) {
+        const INF = 1e20, occ = new Uint8Array(cols * rows);
+        const mark = (xa, ya, xb, yb) => {
+          const i0 = Math.max(0, Math.floor((xa - left) / G)), i1 = Math.min(cols - 1, Math.ceil((xb - left) / G));
+          const j0 = Math.max(0, Math.floor((ya - y0) / G)), j1 = Math.min(rows - 1, Math.ceil((yb - y0) / G));
+          for (let j = j0; j <= j1; j++) occ.fill(1, j * cols + i0, j * cols + i1 + 1);
+        };
+        const gr = GLYPH * 0.62 + PAD;
+        for (const e of L.querySelectorAll(".glyph-orn:not(.glyph-masked)")) if (e._y != null && e._y > y0 - gr && e._y < y1 + gr) mark(e._x - gr, e._y - gr, e._x + gr, e._y + gr);
+        for (const b of (o._textBoxes || [])) if (b[3] >= y0 && b[1] <= y1) mark(b[0] - PAD, b[1] - PAD, b[2] + PAD, b[3] + PAD);
+        for (const rv of (o._reserve || [])) mark(rv.x - rv.w / 2 - PAD * 2, rv.y - rv.h / 2 - PAD * 2, rv.x + rv.w / 2 + PAD * 2, rv.y + rv.h / 2 + PAD * 2);
+        // squared distance (in cells) by Felzenszwalb's 1-D transform, down the columns then along the rows
+        const n = Math.max(cols, rows), f = new Float64Array(n), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
+        const dt = len => { let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+          for (let q = 1; q < len; q++) { let s; do { const p = v[k]; s = ((f[q] + q * q) - (f[p] + p * p)) / (2 * q - 2 * p); if (s <= z[k]) k--; else break; } while (k >= 0); k++; v[k] = q; z[k] = s; z[k + 1] = INF; }
+          k = 0; for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; const p = v[k]; d[q] = (q - p) * (q - p) + f[p]; } };
+        const sq = new Float64Array(cols * rows);
+        for (let i = 0; i < cols; i++) { for (let j = 0; j < rows; j++) f[j] = occ[j * cols + i] ? 0 : INF; dt(rows); for (let j = 0; j < rows; j++) sq[j * cols + i] = d[j]; }
+        for (let j = 0; j < rows; j++) { const row = j * cols; for (let i = 0; i < cols; i++) f[i] = sq[row + i]; dt(cols); for (let i = 0; i < cols; i++) { const k = row + i; dist[k] = occ[k] ? -1 : Math.min(dist[k], Math.sqrt(d[i]) * G - G / 2); } }
+      }
       for (let b = 0; b < blocks; b++) reblock(b);
       measured = true;
-      for (const rv of (o._reserve || []).filter(q => q.side === side.key)) obstacle(rv.x, rv.y, 0, rv.w / 2 + PAD * 2, rv.h / 2 + PAD * 2);
+      if (!o._fill) for (const rv of (o._reserve || []).filter(q => q.side === side.key)) obstacle(rv.x, rv.y, 0, rv.w / 2 + PAD * 2, rv.h / 2 + PAD * 2);
       // a ledger note page's text (textBoxes(), measured once per build): the gasket packs round it
-      for (const b of (o._textBoxes || [])) if (b[3] >= y0 - HALF && b[1] <= y1 + HALF && b[2] >= left && b[0] <= left + band) obstacle((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, 0, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2);
+      if (!o._fill) for (const b of (o._textBoxes || [])) if (b[3] >= y0 - HALF && b[1] <= y1 + HALF && b[2] >= left && b[0] <= left + band) obstacle((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, 0, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2);
       // a later chunk: whatever the chunk above already drew near the join is an obstacle
-      for (const e of L.querySelectorAll(".glyph-orn")) {
+      if (!o._fill) for (const e of L.querySelectorAll(".glyph-orn")) {
         if (e._y == null || e._y < y0 - HALF - GLYPH * 6 || e._y > y0 + GLYPH * 6 || e._x < left - GLYPH || e._x > left + band + GLYPH) continue;
         obstacle(e._x, e._y, GLYPH * 0.62 + PAD);
       }
