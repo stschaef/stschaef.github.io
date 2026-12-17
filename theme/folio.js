@@ -408,7 +408,7 @@
     const o2 = Object.assign({}, o, { _fill: true, seed: o.seed + "|fill|" + (L._fillGen = (L._fillGen || 0) + 1) });
     const side = { x: S.x0 + S.band / 2, dir: 1, key: "R", edge: S.x0 }, base = 22 * o.size, H = S.to, STEP = 1200;
     const w = doc.defaultView, sy = w.scrollY || 0, idle = w.requestIdleCallback || (f => setTimeout(f, 16));
-    const spans = []; for (let a = S.top; a < H - 20; a += STEP) spans.push([a, Math.min(H - 20, a + STEP)]);
+    const spans = []; for (let a = S.fillFrom != null ? S.fillFrom : S.top; a < H - 20; a += STEP) spans.push([a, Math.min(H - 20, a + STEP)]);
     spans.sort((p, q) => Math.abs(p[0] - sy) - Math.abs(q[0] - sy));   // the screen in view first
     const gen = L._fillGen;
     const next = () => {
@@ -436,6 +436,8 @@
     for (let k = Math.floor((S.to - S.top) / SHEET_H); S.top + k * SHEET_H < y1; k++) {
       while (S.tiles.length <= k) { let i = Math.floor(S.r() * pool.length); if (pool.length > 1 && i === S.tiles[S.tiles.length - 1]) i = (i + 1) % pool.length; S.tiles.push(i); }
       const sh = pool[S.tiles[k]], T = S.top + k * SHEET_H, out = new Set();
+      // (a piece reaching S.to or below is laid whole, the part above S.to too)
+      const reach = new Map(); for (const g of sh.rec) if (g[7]) reach.set(g[7], Math.max(reach.get(g[7]) || -1e9, g[6] + T));
       for (const g of sh.rec) {
         const x = g[5] + x0, y = g[6] + T, near = bins.get(Math.floor(y / BIN)); if (!near) continue;
         const rr = base * g[2] * 0.6;
@@ -443,7 +445,7 @@
       }
       for (const g of sh.rec) {
         const x = g[5] + x0, y = g[6] + T;
-        if (y < S.to || y >= y1 || out.has(g[7] || g)) continue;
+        if ((g[7] ? reach.get(g[7]) < S.to : y < S.to) || y >= y1 || out.has(g[7] || g)) continue;
         const i = Math.max(0, Math.floor(y / CHUNK)), tx = pxOf(g[3]), ty = pxOf(g[4]);
         const st = "color:" + sh.cols[g[1]] + ";" + SHEET_STYLE + "font-size:" + g[2] + "em;" + (g[3] ? "translate:" + tx + " " + ty + ";transform-origin:" + (tx[0] === "-" ? tx.slice(1) : "-" + tx) + " " + (ty[0] === "-" ? ty.slice(1) : "-" + ty) + ";" : "") + (g[8] || "") + ";left:" + x + "px;top:" + (y - i * CHUNK + PAD) + "px";
         if (!html.has(i)) { html.set(i, []); pos.set(i, []); }
@@ -485,32 +487,51 @@
     if (!art || doc.querySelector(".helia-home-hero") || doc.documentElement.getAttribute("data-folio-layout") !== "ledger") return [];
     // more room above and below than beside: a lone glyph never sits between two paragraphs
     const out = [], px = 18, py = 34, range = doc.createRange(), a = art.getBoundingClientRect();
-    const seen = e => !e.checkVisibility || e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+    // (the walk below never enters what is hidden, so a local test is enough: what renders has boxes;
+    // a folded section's contents and display: none have none; display: contents has none but its
+    // children show. checkVisibility() looks up through every ancestor, which on a long page is slow.)
+    // (a closed <details> keeps its contents laid out, unpainted: all but its summary are skipped)
+    const seen = e => {
+      if (e.hidden) return false;
+      const up = e.parentElement;
+      if (up && up.tagName === "DETAILS" && !up.open && e.tagName !== "SUMMARY") return false;
+      return e.getClientRects().length > 0 || doc.defaultView.getComputedStyle(e).display === "contents";
+    };
     const add = r => { if (r.width > 0 && r.height > 0 && r.bottom > a.top && r.top < a.bottom) out.push([r.left - px, r.top + sy - py, r.right + px, r.bottom + sy + py]); };
-    // folded sections and other hidden parts are skipped whole
+    const W = doc.defaultView, clear = c => !c || c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c);
+    const line = (r, top) => add({ left: r.left, right: r.right, top: top, bottom: top + 1, width: r.width, height: 1 });
+    // One walk of what shows (folded sections and other hidden parts are skipped whole, never
+    // looked into). Each element is taken as it comes:
+    //   a replaced or self-contained thing (an image, a formula, a table, a viewer) is one box;
+    //   a block with a background or ruled all round (an abstract, a widget) is solid whole, its
+    //   frame and padding too; a rule above or below a block is a line of the text;
+    //   text drawn by CSS (an entry link's "[slug]", a badge) is in its element's boxes;
+    //   a hanging marker (a bullet, a fold's icon) is a strip before its item.
+    const WHOLE = /^(IMG|SVG|CANVAS|VIDEO|AUDIO|IFRAME|OBJECT|EMBED|TABLE|PRE|HR|FIGURE|MATH|INPUT|BUTTON|TEXTAREA|SELECT)$/i;
+    const BOXY = /^(DIV|SECTION|ASIDE|BLOCKQUOTE|DETAILS|FORM|HEADER|FOOTER|SUMMARY|UL|OL|DL|NAV|ARTICLE)$/;
+    const take = el => {
+      if (WHOLE.test(el.tagName) || el.classList.contains("helia-math")) { add(el.getBoundingClientRect()); return NodeFilter.FILTER_REJECT; }
+      if (BOXY.test(el.tagName)) {
+        const cs = W.getComputedStyle(el);
+        if (cs.display !== "contents") {
+          const b = s => parseFloat(cs["border" + s + "Width"]) > 0 && cs["border" + s + "Style"] !== "none";
+          const r = el.getBoundingClientRect();
+          if (r.width >= 60 && r.height >= 24 && ((b("Top") && b("Right") && b("Bottom") && b("Left")) || !clear(cs.backgroundColor) || cs.backgroundImage !== "none")) add(r);
+          else { if (b("Top")) line(r, r.top); if (b("Bottom")) line(r, r.bottom - 1); }
+        }
+      }
+      if ((el.tagName === "A" && (el.hasAttribute("data-entry") || el.hasAttribute("data-badge"))) || (el.tagName === "SPAN" && el.hasAttribute("data-badge")))
+        for (const r of el.getClientRects()) if (r.width && r.height) add(r);
+      if (el.tagName === "LI" || el.tagName === "SUMMARY" || el.classList.contains("helia-query-item")) {
+        const r = el.getBoundingClientRect(), h = Math.min(r.height, 40);
+        add({ left: r.left - 44, right: r.left + 8, top: r.top, bottom: r.top + h, width: 52, height: h });
+      }
+      return NodeFilter.FILTER_SKIP;
+    };
     const walk = doc.createTreeWalker(art, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: n =>
-      n.nodeType === 1 ? (seen(n) && !n.classList.contains("glyph-layer") ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_REJECT)
+      n.nodeType === 1 ? (!seen(n) ? NodeFilter.FILTER_REJECT : n.classList.contains("glyph-layer") ? (add(n.getBoundingClientRect()), NodeFilter.FILTER_REJECT) : take(n))
                        : (/\S/.test(n.data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
     for (let n = walk.nextNode(); n; n = walk.nextNode()) { range.selectNodeContents(n); for (const r of range.getClientRects()) add(r); }
-    art.querySelectorAll("img, svg, canvas, video, iframe, table, pre, hr, figure, math, .helia-math, input, button, .glyph-layer").forEach(e => { if (seen(e)) add(e.getBoundingClientRect()); });
-    // text drawn by CSS (an entry link's "[slug]", a badge, a number) is in its element's boxes
-    art.querySelectorAll("a[data-entry], a[data-badge], span[data-badge]").forEach(e => {
-      if (!seen(e)) return;
-      for (const r of e.getClientRects()) if (r.width && r.height) add(r);
-    });
-    // hanging markers (bullets, a fold's icon) are drawn by CSS, not text: the strip before each item
-    art.querySelectorAll("li, summary, .helia-query-item, .helia-transclusion-summary, .helia-heading-summary").forEach(e => {
-      if (!seen(e)) return;
-      const r = e.getBoundingClientRect();
-      add({ left: r.left - 44, right: r.left + 8, top: r.top, bottom: r.top + Math.min(r.height, 40), width: 52, height: Math.min(r.height, 40) });
-    });
-    // rules drawn as borders (the footer's, a section heading's, an abstract's) are lines of the text too
-    art.querySelectorAll("header, footer, section, blockquote, summary, .helia-abstract, .helia-heading-summary").forEach(e => {
-      if (!seen(e)) return;
-      const c = getComputedStyle(e), r = e.getBoundingClientRect();
-      if (parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== "none") add({ left: r.left, right: r.right, top: r.top, bottom: r.top + 1, width: r.width, height: 1 });
-      if (parseFloat(c.borderBottomWidth) > 0 && c.borderBottomStyle !== "none") add({ left: r.left, right: r.right, top: r.bottom - 1, bottom: r.bottom, width: r.width, height: 1 });
-    });
     return out;
   }
   // Pieces touching the text or the search button are masked (hidden, kept): when the text moves
@@ -2003,11 +2024,21 @@
     };
     // (drawn from sheets: the same sheets are laid again round the text as it is now; bands still
     // waiting from the last laying are dropped with it)
+    // Only from where the page changed (the section opened or closed) down: above it nothing moved,
+    // so the ornament there stays as it was.
+    let changedAt = null;
+    const noteChange = el => { if (!el || !el.closest || !el.closest(".helia-page")) return; const y = el.getBoundingClientRect().top + doc.defaultView.scrollY; changedAt = changedAt == null ? y : Math.min(changedAt, y); };
+    doc.addEventListener("click", ev => { const s = ev.target.closest && ev.target.closest("summary"); if (s) noteChange(s); }, true);
+    doc.addEventListener("toggle", ev => noteChange(ev.target), true);
     const relay = () => {
       const S = Lm._sheet, H = contentH();
-      Lm.querySelectorAll(".glyph-sh").forEach(e => e.remove());
+      const from = Math.max(S.top, changedAt == null ? S.top : changedAt - 40); changedAt = null;
+      // (a piece reaching below it goes whole, and is laid again whole)
+      const all = Lm.querySelectorAll(".glyph-sh"), cut = new Set();
+      all.forEach(e => { if (e._y == null || e._y >= from) { const k = e.getAttribute("data-piece"); if (k) cut.add(k); else e.remove(); } });
+      if (cut.size) all.forEach(e => { if (cut.has(e.getAttribute("data-piece"))) e.remove(); });
       Lm.style.height = H + "px";
-      Lm._sheet = Object.assign({}, S, { to: S.top });
+      Lm._sheet = Object.assign({}, S, { to: from, fillFrom: Math.max(S.top, from - 300) });
       fromSheets(Lm, doc, o, S.band, S.x0, null, H - 20); genH = H;
       keepClear(doc, Lm);
       if (o.onBuild) o.onBuild();
@@ -2083,8 +2114,8 @@
   var mode = "still";   // motion off unless a reader turns it on (">motion on")
   try { var saved = localStorage.getItem(KEY); if (saved === "full" || saved === "still" || saved === "off") mode = saved; } catch (e) {}
   // density of the margins: sparse, normal or dense (">density …")
-  // (the ledger layout packs its ornament greedily: dense unless the reader chose otherwise)
-  var density = document.documentElement.getAttribute("data-folio-layout") === "ledger" ? "dense" : "normal";
+  // (normal unless the reader chose otherwise; the ledger was dense, a little too full)
+  var density = "normal";
   try { density = localStorage.getItem("folio-density") || density; } catch (e) {}
   OPTS.densityLevel = density;
 
@@ -3478,9 +3509,21 @@
     typed = (typed + ev.key.toLowerCase()).slice(-4);
     if (typed === "roll") { typed = ""; shuffle(); }
   });
+  function glyphAt(x, y) {
+    var best = null, bd = 1e9;
+    document.querySelectorAll(".glyph-layer .glyph-orn:not(.glyph-masked), .folio-masthead-art .glyph-orn").forEach(function (e) {
+      var r = e.getBoundingClientRect();
+      if (!r.width || x < r.left - 3 || x > r.right + 3 || y < r.top - 3 || y > r.bottom + 3) return;
+      var d = Math.abs(x - (r.left + r.right) / 2) + Math.abs(y - (r.top + r.bottom) / 2);
+      if (d < bd) { bd = d; best = e; }
+    });
+    return best;
+  }
   document.addEventListener("click", function (ev) {
-    if (ev.target.closest && ev.target.closest("a, button, input, .folio-note, .folio-pop")) return;
+    if (ev.target.closest && ev.target.closest("a, button, input, summary, .folio-note, .folio-pop")) return;
     var orn = ev.target.closest && ev.target.closest(".glyph-orn, .glyph-stow");
+    // the shapes' glyphs take no pointer (folio.css): the one clicked is the one drawn there
+    if (!orn && !(getSelection && String(getSelection()))) orn = glyphAt(ev.clientX, ev.clientY);
     if (!orn) return;
     var g = orn.closest(".glyph-stow") || orn;
     if (!g.classList.contains("glyph-stow")) {
@@ -3687,5 +3730,15 @@
     if (!b) return;
     ev.preventDefault();
     b.click();
+  });
+})();
+
+// The CV is one link, "CV" (helia writes a "Download" beside a PDF field; for the CV the link
+// itself is enough).
+(function () {
+  document.querySelectorAll('[data-field="cv-download"]').forEach(function (e) {
+    var sep = e.previousSibling;
+    if (sep && sep.nodeType === 3 && /^\s*·\s*$/.test(sep.data)) sep.remove();
+    e.remove();
   });
 })();

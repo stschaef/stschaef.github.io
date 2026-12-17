@@ -620,8 +620,12 @@ html:has(.folio-masthead) body { padding-top: 0 !important; }
 /* The site's code font: JetBrains Mono, loaded (the base theme only names it). */
 :root { --helia-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace; }
 
-/* Things in the margins you can click: the placed ones (the cats, the name, :wq) and the shapes. */
-.glyph-margins .glyph-orn, .glyph-headpiece .glyph-orn, .glyph-tailpiece .glyph-orn, .glyph-stow, .folio-masthead-art .glyph-orn, .folio-band .glyph-orn { pointer-events: auto; cursor: pointer; }
+/* Things in the margins you can click: the placed ones (the cats, the name, :wq) take the pointer.
+   The thousands of glyphs of the shapes do not: they are no target for a selection, a hit test or a
+   keyboard-hint tool (each would be a text to mark); a click on one is found by where it is
+   (folio.js), and still draws that shape anew. */
+.glyph-margins .glyph-orn, .glyph-headpiece .glyph-orn, .glyph-tailpiece .glyph-orn, .folio-masthead-art .glyph-orn, .folio-band .glyph-orn { pointer-events: none; }
+.glyph-stow, .glyph-stow * { pointer-events: auto; cursor: pointer; }
 .folio-note { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: color-mix(in srgb, var(--paper) 55%, transparent); }
 .folio-note-card { max-width: min(22rem, 86vw); padding: 1.1rem 1.3rem 1rem; background: var(--paper); border: 4px double var(--accent); text-align: center;
   font-family: var(--body-font, serif); box-shadow: 0 .6rem 2rem color-mix(in srgb, var(--ink) 18%, transparent); }

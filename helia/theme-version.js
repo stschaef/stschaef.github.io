@@ -1,1 +1,1 @@
-window.heliaThemeVersion = "880de2df02867e4b";
+window.heliaThemeVersion = "ccf6d840bb40d1ed";
