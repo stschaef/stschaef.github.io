@@ -599,6 +599,8 @@ html:root[data-folio-layout="ledger"][data-folio-scheme^="terminal"] { --body-we
 }
 /* wide windows: note pages' type grows a little, so the column widens at the same measure */
 html:root[data-folio-layout="ledger"]:not(:has(.helia-home-hero)) { font-size: clamp(17px, 1.5vw, 34px); }
+/* (on a phone, about four fifths of that: the text read too large, and the column already spans the screen) */
+@media (max-width: 760px) { html:root[data-folio-layout="ledger"]:not(:has(.helia-home-hero)) { font-size: 14px; } }
 /* the search button's top level with the page's first line (the article's top padding) */
 :root[data-folio-layout="ledger"] .helia-search-button.helia-search-button { top: 1.25rem !important; }
 
