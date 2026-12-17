@@ -228,7 +228,9 @@
     const roomL = col.left - gap, roomR = pageW - col.right - gap;
     // the ledger layout keeps the text flush left: one band, on the right
     const ledger = doc.documentElement.getAttribute("data-folio-layout") === "ledger";
-    const band = ledger ? Math.min(620, roomR - 12) : Math.min(420, Math.min(roomL, roomR) - 12);   // grows with the room (wide screens, zoomed out)
+    // (on a note page the ledger band takes all the room right of the text)
+    const notePage = ledger && !doc.querySelector(".helia-home-hero");
+    let band = ledger ? (notePage ? roomR - 12 : Math.min(620, roomR - 12)) : Math.min(420, Math.min(roomL, roomR) - 12);   // grows with the room (wide screens, zoomed out)
     if (band < 28) { L._none = true; return L; }   // no room for margins
     L._none = false;
     const base = 22 * o.size;
@@ -236,6 +238,12 @@
     const toks = tokens(o);
     const sides = [{ x: roomL / 2, dir: -1, key: "L", edge: col.left - 14 }, { x: col.right + gap + roomR / 2, dir: 1, key: "R", edge: col.right + 14 }];
     if (ledger) sides.shift();
+    // a note page's band spans the whole page; keepClear() then takes out every piece touching a
+    // line of text, so the ornament fills every gap the text leaves, round its own ragged edge
+    if (notePage) {
+      const x0 = 8;
+      band = pageW - 12 - x0; sides[0].x = x0 + band / 2; sides[0].edge = x0;
+    }
     const y0 = from != null ? Math.max(col.top + 10, from) : col.top + 10, y1 = H - 20, yEnd = (fullH || H) - 20;
     // With a gasket layout the required placements (o.place) are laid out first, horizontally, and
     // the margins are packed around them; stowaways() then puts them where they were reserved.
@@ -260,6 +268,8 @@
       L._reserve = res; o._reserve = res;
     }
 
+    // a ledger note page draws from the pool of ready-made sheets, when there is one (see below)
+    if (notePage && sheetsReady(o, band)) { fromSheets(L, doc, o, band, 8, from == null ? y0 : null, y1); L._geom = { band, base, sides, y0: L._geom ? L._geom.y0 : y0, y1 }; return L; }
     for (const side of sides) {
       const r = rng(o.seed + "|" + side.key);
       if (STRUCTURED.includes(o.margins)) {
@@ -325,6 +335,116 @@
     return L;
   }
 
+  // Sheets. Packing the margins is most of the ornament's cost, so a note page's field is drawn
+  // from a small pool of sheets packed ahead of time (with no text: a band SHEET_H tall, as wide
+  // as the page's band, to the nearest SHEET_W below): each visit stacks sheets picked at random
+  // down the page, and keepClear() masks what lands on the text. The pool is packed in idle
+  // moments, one sheet at a time, and kept (localStorage) for the band's width and the ornament's
+  // settings; until it holds two sheets the field is packed live, as before.
+  const SHEET_H = 2400, SHEET_W = 40, SHEET_N = 5, SHEET_KEY = "folio-sheets|1|";
+  const SHEET_STYLE = "white-space:nowrap;position:absolute;line-height:1;";
+  const sheetMem = new Map();
+  const sheetSig = (o, band) => {
+    const s = {}; for (const k of Object.keys(o).sort()) { const v = o[k]; if (/^(visit|seed|first|keep|_|document|on|after|live|place|stowaways)/.test(k) || typeof v === "function" || (v && typeof v === "object" && !Array.isArray(v))) continue; s[k] = v; }
+    const js = JSON.stringify(s); let h = 2166136261; for (let i = 0; i < js.length; i++) h = Math.imul(h ^ js.charCodeAt(i), 16777619);
+    return SHEET_KEY + Math.floor(band / SHEET_W) * SHEET_W + "|" + (h >>> 0).toString(36);
+  };
+  const sheetIndex = () => { try { return JSON.parse(localStorage.getItem("folio-sheets") || "[]"); } catch (e) { return []; } };
+  function sheetsOf(o, band) {
+    const key = sheetSig(o, band);
+    if (!sheetMem.has(key)) { let v = []; try { v = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) {} sheetMem.set(key, v); }
+    return sheetMem.get(key);
+  }
+  const sheetsReady = (o, band) => o.margins === "compose" && o.sheets !== false && sheetsOf(o, band).length >= 2;
+  // pack one more sheet for this band (detached, with no text), in the compact form it is kept in
+  function packSheet(doc, o, band) {
+    const W = Math.floor(band / SHEET_W) * SHEET_W, base = 22 * o.size;
+    const L = doc.createElement("div"); L._chunked = true; L.style.fontSize = base + "px";
+    const o2 = Object.assign({}, o, { seed: "sheet|" + Date.now() + "|" + Math.random(), _textBoxes: [], _reserve: null });
+    structured(L, doc, o2, { x: W / 2, dir: 1, key: "R", edge: 0 }, 0, SHEET_H, SHEET_H, W, base);
+    const cols = [], ci = c => { let i = cols.indexOf(c); if (i < 0) { i = cols.length; cols.push(c); } return i; };
+    const rec = [];
+    L.querySelectorAll(".glyph-orn").forEach(e => {
+      if (e._x == null) return;
+      const s = e.style, tr = (s.translate || "").split(" ");
+      const extra = s.cssText.replace(/(^|;)\s*(color|white-space|font-size|position|line-height|translate|transform-origin|left|top)\s*:[^;]*/g, "").replace(/^[;\s]+/, "");
+      const n = v => v && /px$/.test(v) ? Math.round(parseFloat(v) * 100) / 100 : v || 0;
+      const g = [e.textContent, ci(s.color), parseFloat(parseFloat(s.fontSize || 1).toFixed(3)), n(tr[0]), n(tr[1]), Math.round(e._x * 10) / 10, Math.round(e._y * 10) / 10, e.getAttribute("data-piece") || 0];
+      if (extra) g.push(extra);
+      rec.push(g);
+    });
+    return { w: W, cols, rec };
+  }
+  // in idle moments, top the pool up to SHEET_N, keeping it (and only the last two widths' pools)
+  function growSheets(doc, o, band) {
+    if (o.margins !== "compose" || o.sheets === false) return;
+    const key = sheetSig(o, band), pool = sheetsOf(o, band), idle = doc.defaultView.requestIdleCallback || (f => setTimeout(f, 200));
+    if (pool.length >= SHEET_N || sheetMem.get(key + "|busy")) return;
+    sheetMem.set(key + "|busy", true);
+    idle(() => {
+      sheetMem.delete(key + "|busy");
+      pool.push(packSheet(doc, o, band));
+      // (out of room, the other width's pool and the pages' snapshots make way)
+      const save = keep => {
+        let idx = sheetIndex().filter(k => k !== key); idx.push(key);
+        while (idx.length > keep) localStorage.removeItem(idx.shift());
+        localStorage.setItem("folio-sheets", JSON.stringify(idx));
+        localStorage.setItem(key, JSON.stringify(pool));
+      };
+      try { save(2); } catch (e) {
+        try { Object.keys(localStorage).filter(k => /^folio-snap:/.test(k)).forEach(k => localStorage.removeItem(k)); save(1); } catch (e2) {}
+      }
+      growSheets(doc, o, band);
+    }, { timeout: 4000 });
+  }
+  // lay the sheets down the page from y0 (a first call) or on from where the last call stopped;
+  // a piece touching the text (o._textBoxes) or a reserved spot is left out whole. The bands on
+  // screen are filled at once, the rest in idle moments.
+  const pxOf = v => typeof v === "number" ? v + "px" : v;
+  function fromSheets(L, doc, o, band, x0, y0, y1) {
+    const pool = sheetsOf(o, band);
+    if (y0 != null) { L._sheet = { top: y0, to: y0, tiles: [], r: rng(o.visit + "|sheets"), band, x0 }; }
+    const S = L._sheet; if (!S || y1 <= S.to) return;
+    const BIN = 200, bins = new Map(), file = b => { for (let k = Math.floor(b[1] / BIN); k <= Math.floor(b[3] / BIN); k++) { if (!bins.has(k)) bins.set(k, []); bins.get(k).push(b); } };
+    (o._textBoxes || []).forEach(file);
+    (o._reserve || []).forEach(q => file([q.x - q.w / 2 - 8, q.y - q.h / 2 - 8, q.x + q.w / 2 + 8, q.y + q.h / 2 + 8]));
+    const base = 22 * o.size, html = new Map(), pos = new Map();
+    for (let k = Math.floor((S.to - S.top) / SHEET_H); S.top + k * SHEET_H < y1; k++) {
+      while (S.tiles.length <= k) { let i = Math.floor(S.r() * pool.length); if (pool.length > 1 && i === S.tiles[S.tiles.length - 1]) i = (i + 1) % pool.length; S.tiles.push(i); }
+      const sh = pool[S.tiles[k]], T = S.top + k * SHEET_H, out = new Set();
+      for (const g of sh.rec) {
+        const x = g[5] + x0, y = g[6] + T, near = bins.get(Math.floor(y / BIN)); if (!near) continue;
+        const rr = base * g[2] * 0.6;
+        if (near.some(b => x + rr > b[0] && x - rr < b[2] && y + rr > b[1] && y - rr < b[3])) out.add(g[7] || g);
+      }
+      for (const g of sh.rec) {
+        const x = g[5] + x0, y = g[6] + T;
+        if (y < S.to || y >= y1 || out.has(g[7] || g)) continue;
+        const i = Math.max(0, Math.floor(y / CHUNK)), tx = pxOf(g[3]), ty = pxOf(g[4]);
+        const st = "color:" + sh.cols[g[1]] + ";" + SHEET_STYLE + "font-size:" + g[2] + "em;" + (g[3] ? "translate:" + tx + " " + ty + ";transform-origin:" + (tx[0] === "-" ? tx.slice(1) : "-" + tx) + " " + (ty[0] === "-" ? ty.slice(1) : "-" + ty) + ";" : "") + (g[8] || "") + ";left:" + x + "px;top:" + (y - i * CHUNK + PAD) + "px";
+        if (!html.has(i)) { html.set(i, []); pos.set(i, []); }
+        html.get(i).push('<span class="glyph-orn glyph-sh"' + (g[7] ? ' data-piece="s' + k + g[7] + '"' : "") + ' style="' + st + '">' + g[0].replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>");
+        pos.get(i).push(x, y);
+      }
+    }
+    S.to = y1;
+    const put = i => {
+      const hs = html.get(i); if (!hs || L._sheet !== S) return;
+      const b = chunkBand(L, i), n0 = b.children.length;
+      b.insertAdjacentHTML("beforeend", hs.join(""));
+      const ps = pos.get(i), ch = b.children;
+      for (let j = 0; j < hs.length; j++) { const e = ch[n0 + j]; e._x = ps[2 * j]; e._y = ps[2 * j + 1]; }
+      html.delete(i);
+    };
+    const w = doc.defaultView, sy = w.scrollY || 0;
+    for (const i of [...html.keys()]) if ((i + 1) * CHUNK + PAD >= sy - 200 && i * CHUNK - PAD <= sy + w.innerHeight * 1.5) put(i);
+    if (!L.isConnected) { for (const i of [...html.keys()]) put(i); return; }
+    const later = [...html.keys()].sort((a, b) => Math.abs(a * CHUNK - sy) - Math.abs(b * CHUNK - sy));
+    const idle = w.requestIdleCallback || (f => setTimeout(f, 16));
+    const next = () => { const i = later.shift(); if (i == null) return; put(i); if (o.onBuild) o.onBuild(); idle(next); };
+    if (later.length) idle(next);
+  }
+
   // Stowaways, placed by the time-seeded rng so they move between visits: two cats (ᓚᘏᗢ, one
   // orange, one grey) curled in free spots of the margin, and the author's
   // name in Phoenician, set sideways along the margin like a scribe's note.
@@ -333,24 +453,61 @@
   // Keep-out: the fixed search button in the top right corner (ledger layout). A motif (its
   // glyphs share a data-piece) that would touch the button is left out whole, so the ornament
   // goes round the button rather than under it.
+  // On a note page the band reaches over the text (margins()): every line of text, and every image,
+  // table, formula or rule, is kept clear the same way, so the ornament takes the gaps the text leaves.
+  function textBoxes(doc, sy) {
+    const art = doc.querySelector(".helia-page") || doc.querySelector(".helia-article");
+    if (!art || doc.querySelector(".helia-home-hero") || doc.documentElement.getAttribute("data-folio-layout") !== "ledger") return [];
+    // more room above and below than beside: a lone glyph never sits between two paragraphs
+    const out = [], px = 18, py = 34, range = doc.createRange(), a = art.getBoundingClientRect();
+    const seen = e => !e.checkVisibility || e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+    const add = r => { if (r.width > 0 && r.height > 0 && r.bottom > a.top && r.top < a.bottom) out.push([r.left - px, r.top + sy - py, r.right + px, r.bottom + sy + py]); };
+    // folded sections and other hidden parts are skipped whole
+    const walk = doc.createTreeWalker(art, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: n =>
+      n.nodeType === 1 ? (seen(n) && !n.classList.contains("glyph-layer") ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_REJECT)
+                       : (/\S/.test(n.data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) { range.selectNodeContents(n); for (const r of range.getClientRects()) add(r); }
+    art.querySelectorAll("img, svg, canvas, video, iframe, table, pre, hr, figure, math, .helia-math, input, button, .glyph-layer").forEach(e => { if (seen(e)) add(e.getBoundingClientRect()); });
+    // hanging markers (bullets, a fold's icon) are drawn by CSS, not text: the strip before each item
+    art.querySelectorAll("li, summary, .helia-query-item, .helia-transclusion-summary, .helia-heading-summary").forEach(e => {
+      if (!seen(e)) return;
+      const r = e.getBoundingClientRect();
+      add({ left: r.left - 44, right: r.left + 8, top: r.top, bottom: r.top + Math.min(r.height, 40), width: 52, height: Math.min(r.height, 40) });
+    });
+    // rules drawn as borders (the footer's, a section heading's, an abstract's) are lines of the text too
+    art.querySelectorAll("header, footer, section, blockquote, summary, .helia-abstract, .helia-heading-summary").forEach(e => {
+      if (!seen(e)) return;
+      const c = getComputedStyle(e), r = e.getBoundingClientRect();
+      if (parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== "none") add({ left: r.left, right: r.right, top: r.top, bottom: r.top + 1, width: r.width, height: 1 });
+      if (parseFloat(c.borderBottomWidth) > 0 && c.borderBottomStyle !== "none") add({ left: r.left, right: r.right, top: r.bottom - 1, bottom: r.bottom, width: r.width, height: 1 });
+    });
+    return out;
+  }
+  // Pieces touching the text or the search button are masked (hidden, kept): when the text moves
+  // (a section unfolded) the mask is worked out again and nothing is regenerated.
   function keepClear(doc, L) {
     if (!L || doc.documentElement.getAttribute("data-folio-layout") !== "ledger") return;
+    const sy = doc.defaultView.scrollY, boxes = (L._textBoxes = L._textBoxes || textBoxes(doc, sy)).slice();
     const btn = doc.querySelector(".helia-search-button");
-    if (!btn) return;
-    const b = btn.getBoundingClientRect(), sy = doc.defaultView.scrollY, pad = 16;
-    const box = [b.left - pad, b.top + sy - pad, b.right + pad, b.bottom + sy + pad];
-    const hit = new Set(), loose = [];
+    if (btn) { const b = btn.getBoundingClientRect(), pad = 16; boxes.push([b.left - pad, b.top + sy - pad, b.right + pad, b.bottom + sy + pad]); }
+    // boxes filed by 200px bands of height, so each glyph is tested against its neighbours only
+    const BIN = 200, bins = new Map();
+    boxes.forEach(function (bx) { for (let k = Math.floor(bx[1] / BIN); k <= Math.floor(bx[3] / BIN); k++) { if (!bins.has(k)) bins.set(k, []); bins.get(k).push(bx); } });
+    const hit = new Set(), loose = new Set(), all = L.querySelectorAll(".glyph-orn");
     // from the glyphs' own placements (the snapshot's layer is measured before it is in the page)
     const base = parseFloat(L.style.fontSize) || 22;
-    L.querySelectorAll(".glyph-orn").forEach(function (e) {
-      if (e._x == null || e._y == null || e._y > box[3] + 160) return;
+    all.forEach(function (e) {
+      if (e._x == null || e._y == null) return;
+      const near = bins.get(Math.floor(e._y / BIN)); if (!near) return;
       const r = base * (parseFloat(e.style.fontSize) || 1) * 0.6;
-      if (e._x + r < box[0] || e._x - r > box[2] || e._y + r < box[1] || e._y - r > box[3]) return;
+      if (!near.some(box => !(e._x + r < box[0] || e._x - r > box[2] || e._y + r < box[1] || e._y - r > box[3]))) return;
       const k = e.getAttribute("data-piece");
-      if (k) hit.add(k); else loose.push(e);
+      if (k) hit.add(k); else loose.add(e);
     });
-    loose.forEach(function (e) { e.remove(); });
-    if (hit.size) L.querySelectorAll(".glyph-orn[data-piece]").forEach(function (e) { if (hit.has(e.getAttribute("data-piece"))) e.remove(); });
+    all.forEach(function (e) {
+      const k = e.getAttribute("data-piece"), m = k ? hit.has(k) : loose.has(e);
+      if (m !== e.classList.contains("glyph-masked")) e.classList.toggle("glyph-masked", m);
+    });
   }
 
   function stowaways(doc, o, L, need) {
@@ -1142,20 +1299,28 @@
       // The edge toward the text: the band keeps its full width, and only large pieces (≥ BIG) may
       // reach past it by up to OV, so the edge is shaped by a few big shapes, never by small ones.
       const inward = side.dir < 0 ? 1 : -1, OV = Math.min(band * 0.2, GLYPH * 2.6), BIG = GLYPH * 3;
+      // (no hole is reckoned wider than DMAX: on a wide field an obstacle then touches only what a
+      // piece could reach, not half the field)
+      const DMAX = Math.min(band / 2, 260);
       for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
         const x = left + i * G, y = y0 + j * G;
-        dist[j * cols + i] = Math.min(x - left, left + band - x, y - y0, y1 - y);
+        dist[j * cols + i] = Math.min(DMAX, x - left, left + band - x, y - y0, y1 - y);
       }
       const BR = 40, blocks = Math.ceil(rows / BR), bmax = new Float32Array(blocks), barg = new Int32Array(blocks);
       const reblock = b => { let m = -1, a = 0; for (let j = b * BR; j < Math.min(rows, (b + 1) * BR); j++) for (let i = 0; i < cols; i++) { const v = dist[j * cols + i]; if (v > m) { m = v; a = j * cols + i; } } bmax[b] = m; barg[b] = a; };
       // an obstacle: a circle (or, with hw/hh, a box) — lower the distance field around it
       // (distances never exceed half the band, so only points within size + band/2 can change; and
       // points already inside something (≤ 0) never change again)
-      const HALF = band / 2 + 1;
+      const HALF = DMAX + 1;
+      // (once the blocks are measured, no point is farther from everything than the largest block
+      // maximum, so an obstacle can lower nothing beyond that: its reach shrinks as the field fills)
+      let measured = false;
       const obstacle = (cx, cy, R, hw, hh) => {
-        const box = hw != null, reach = (box ? Math.max(hw, hh) : R) + HALF;
-        const j0 = Math.max(0, Math.floor((cy - reach - y0) / G)), j1 = Math.min(rows - 1, Math.ceil((cy + reach - y0) / G));
-        const i0 = Math.max(0, Math.floor((cx - reach - left) / G)), i1 = Math.min(cols - 1, Math.ceil((cx + reach - left) / G));
+        let far = HALF;
+        if (measured) { far = 0; for (let q = 0; q < blocks; q++) if (bmax[q] > far) far = bmax[q]; far += 1; }
+        const box = hw != null, rx = (box ? hw : R) + far, ry = (box ? hh : R) + far;
+        const j0 = Math.max(0, Math.floor((cy - ry - y0) / G)), j1 = Math.min(rows - 1, Math.ceil((cy + ry - y0) / G));
+        const i0 = Math.max(0, Math.floor((cx - rx - left) / G)), i1 = Math.min(cols - 1, Math.ceil((cx + rx - left) / G));
         for (let j = j0; j <= j1; j++) {
           const y = y0 + j * G, ay = Math.abs(y - cy), row = j * cols;
           for (let i = i0; i <= i1; i++) {
@@ -1167,10 +1332,14 @@
             if (d < cur) dist[k] = d;
           }
         }
-        for (let b = Math.floor(j0 / BR); b <= Math.floor(j1 / BR); b++) reblock(b);
+        // (a block's maximum changes only if its farthest point was lowered)
+        for (let b = Math.floor(j0 / BR); b <= Math.floor(j1 / BR); b++) if (!measured || dist[barg[b]] < bmax[b]) reblock(b);
       };
       for (let b = 0; b < blocks; b++) reblock(b);
+      measured = true;
       for (const rv of (o._reserve || []).filter(q => q.side === side.key)) obstacle(rv.x, rv.y, 0, rv.w / 2 + PAD * 2, rv.h / 2 + PAD * 2);
+      // a ledger note page's text (textBoxes(), measured once per build): the gasket packs round it
+      for (const b of (o._textBoxes || [])) if (b[3] >= y0 - HALF && b[1] <= y1 + HALF && b[2] >= left && b[0] <= left + band) obstacle((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, 0, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2);
       // a later chunk: whatever the chunk above already drew near the join is an obstacle
       for (const e of L.querySelectorAll(".glyph-orn")) {
         if (e._y == null || e._y < y0 - HALF - GLYPH * 6 || e._y > y0 + GLYPH * 6 || e._x < left - GLYPH || e._x > left + band + GLYPH) continue;
@@ -1182,7 +1351,7 @@
       for (let t = 0; t < 70; t++) {
         const d = o.compose(side.key + "|g" + t); if (!d || !d.items.length) continue;
         const fit = GLYPH / (base * med(d)), w = d.w * base * fit, h = d.h * base * fit;
-        if (w > band * 0.96) continue;
+        if (w > DMAX * 2 * 0.96) continue;
         pool.push({ d, fit, hw: w / 2 + PAD, hh: h / 2 + PAD, R: Math.min(w, h) / 2 + PAD, area: w * h, key: d.items.map(it => it.tok).join("") });
       }
       pool.sort((a, b) => b.area - a.area);
@@ -1638,7 +1807,13 @@
   }
   // The first screens a build draws reach down to H0 (the rest follows in idle-time chunks);
   // `firstH` fixes it, so a precomputed visit and its live build draw the same thing.
-  const firstReach = (doc, o, HM) => Math.min(HM, o.firstH || Math.max(2400, doc.defaultView.scrollY + doc.defaultView.innerHeight * 2.5));
+  // a ledger note page's band (as margins() reckons it), or null
+  const noteBand = doc => {
+    if (doc.documentElement.getAttribute("data-folio-layout") !== "ledger" || doc.querySelector(".helia-home-hero")) return null;
+    const b = doc.documentElement.clientWidth - 20;
+    return b >= 28 ? b : null;
+  };
+  const firstReach = (doc, o, HM) => Math.min(HM, o.firstH || Math.max(1500, doc.defaultView.scrollY + doc.defaultView.innerHeight * 1.6));
   const reachOfMargins = (doc, o) => {
     const H = doc.documentElement.scrollHeight;
     return o.sea ? H - Math.round(doc.defaultView.innerHeight * (o.seaDepth + o.seaGap + 1)) : H;
@@ -1657,8 +1832,10 @@
     if (o.headpiece && o.headpiece !== "off" && hd && doc.querySelector(".helia-page")) {
       const h = headpiece(doc, o); h.setAttribute("data-folio-snap", ""); out.head = h.outerHTML;
     }
-    const HM = reachOfMargins(doc, o), H0 = firstReach(doc, o, HM);
+    const HM = reachOfMargins(doc, o), nb = noteBand(doc), H0 = nb != null && sheetsReady(o, nb) ? HM : firstReach(doc, o, HM);
+    o._textBoxes = textBoxes(doc, doc.defaultView.scrollY);
     const L = layer(doc, "glyph-margins", "position:absolute;left:0;top:0;width:100%;z-index:0");
+    L._textBoxes = o._textBoxes;
     margins(doc, o, H0, null, L, HM);
     if (L._none) return null;
     L.style.height = HM + "px";
@@ -1708,10 +1885,12 @@
       // after, so a long page doesn't hold up loading
       // (a precomputed visit was drawn for the page as it was then: its first build takes that
       // page height, so it draws the same glyphs; follow() then fits the margins to the page now)
-      const realHM = reachOfMargins(doc, o), HM = o.firstFullH || realHM, H0 = firstReach(doc, o, HM);
+      const realHM = reachOfMargins(doc, o), HM = o.firstFullH || realHM;
+      const nb = noteBand(doc), sheeted = nb != null && sheetsReady(o, nb), H0 = sheeted ? HM : firstReach(doc, o, HM);
       if (o.firstFullH && HM !== realHM) setTimeout(() => follow(), 0);
       o.firstH = 0; o.firstFullH = 0;                 // (a precomputed visit holds for the first build only)
-      if (o.margins && o.margins !== "off") { L = margins(doc, o, H0, null, null, HM); L.style.height = HM + "px"; made.push(L); }
+      o._textBoxes = textBoxes(doc, doc.defaultView.scrollY);
+      if (o.margins && o.margins !== "off") { L = margins(doc, o, H0, null, null, HM); L.style.height = HM + "px"; L._textBoxes = o._textBoxes; made.push(L); }
       doc.querySelectorAll("[data-folio-snap]").forEach(e => e.remove());   // a snapshot nothing replaced
       Lm = L; genH = H0;
       // No room for margins (a narrow screen): none of the ornament shows — not the placed things,
@@ -1723,12 +1902,15 @@
       // (the page as this first build measured it is what the next load's build will measure;
       // it can change right after, so a precompute of the next visit happens here)
       if (o.afterFirstBuild && !firstBuilt) { firstBuilt = true; o.afterFirstBuild(); }
+      if (nb != null) growSheets(doc, o, nb);
+      global.Glyphs._sheeted = sheeted;
       if (o.onBuild) o.onBuild();                     // e.g. to mark which glyphs animate
       const gen = ++buildGen;
       const more = () => {
         if (dead || gen !== buildGen || !Lm || genH >= HM - 10) return;
         const to = Math.min(HM, genH + 2200);
         margins(doc, o, to, genH - 40, Lm, HM); Lm.style.height = HM + "px"; genH = to;
+        keepClear(doc, Lm);
         if (o.onBuild) o.onBuild();
         (doc.defaultView.requestIdleCallback || (f => setTimeout(f, 16)))(more);
       };
@@ -1769,22 +1951,51 @@
     const follow = () => {
       if (dead) return;
       if (!Lm || o.sea) { build(); return; }
+      // a ledger note page: the text moved, so it is measured again (for the packer, should the
+      // field grow, and for the mask)
+      const fine = doc.documentElement.getAttribute("data-folio-layout") === "ledger" && !doc.querySelector(".helia-home-hero");
+      if (fine) { o._textBoxes = textBoxes(doc, doc.defaultView.scrollY); Lm._textBoxes = o._textBoxes; }
+      // (drawn from sheets: the same sheets are laid again round the text as it is now)
+      if (fine && Lm._sheet) {
+        const S = Lm._sheet, H = contentH();
+        Lm.querySelectorAll(".glyph-sh").forEach(e => e.remove());
+        Lm.style.height = H + "px";
+        Lm._sheet = Object.assign({}, S, { to: S.top });
+        fromSheets(Lm, doc, o, S.band, S.x0, null, H - 20); genH = H;
+        keepClear(doc, Lm);
+        if (o.onBuild) o.onBuild();
+        return;
+      }
       const H = contentH();
       Lm.style.height = H + "px";
-      if (H > genH + 10) { margins(doc, o, H, genH - 40, Lm); genH = H; }
+      // a stretch never drawn is generated in chunks, between frames, as on the first build
+      if (H > genH + 10) {
+        const gen = ++buildGen, L0 = Lm;
+        const grow = () => {
+          if (dead || gen !== buildGen || Lm !== L0 || genH >= H - 10) return;
+          const to = Math.min(H, genH + 1600);
+          margins(doc, o, to, genH - 40, Lm, H); genH = to;
+          if (fine) keepClear(doc, Lm);
+          if (o.onBuild) o.onBuild();
+          if (genH < H - 10) (doc.defaultView.requestIdleCallback || (f => setTimeout(f, 16)))(grow);
+        };
+        grow();
+      }
       const g = Lm._geom, gone = e => e._y != null && e._y > H - 30;
       const need = { o: false, g: false, name: false, any: false };
       for (const e of Lm.querySelectorAll(".glyph-cat, .glyph-name, .glyph-stow")) if (gone(e)) {
         need[e.dataset.stow != null ? e.dataset.stow : e.dataset.cat || "name"] = true; need.any = e.dataset.stow != null || need.any; e.remove();
       }
       if (g && (need.o || need.g || need.name || need.any)) { const y1 = g.y1; g.y1 = H - 20; stowaways(doc, o, Lm, need); g.y1 = y1; keepClear(doc, Lm); }
+      else if (fine) keepClear(doc, Lm);
       if (o.onBuild) o.onBuild();
     };
     if (doc.defaultView.ResizeObserver) {
       lastH = page.offsetHeight;
       ro = new doc.defaultView.ResizeObserver(() => {
         const h = page.offsetHeight;
-        if (Math.abs(h - lastH) < 40) return;
+        const fine = doc.documentElement.getAttribute("data-folio-layout") === "ledger" && !doc.querySelector(".helia-home-hero");
+        if (Math.abs(h - lastH) < (fine ? 4 : 40)) return;
         lastH = h; if (tw) return; clearTimeout(t); t = setTimeout(follow, 200);
       });
       ro.observe(page);
@@ -3383,6 +3594,8 @@
   }, { passive: true });
   function precomputeNext() {
     if (mode === "off" || !LIB || !snapSig() || !window.Glyphs.precompute || /[?&]orn\./.test(location.search)) return;
+    // (a page drawn from the sheets is drawn as fast without: no snapshot is kept for it)
+    if (window.Glyphs._sheeted) { try { localStorage.removeItem("folio-snap:" + location.pathname); } catch (e) {} return; }
     var next = String(Date.now()) + "|n", saved = VISIT, snap = null;
     var y = window.scrollY, vh = window.innerHeight;
     var firstH = Math.max(2400, y + vh * 2.5), keepFrom = Math.max(0, y - vh), keepTo = y + vh * 2.5;
