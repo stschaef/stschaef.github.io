@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="theme/twin-peaks.css">
 <link rel="stylesheet" href="theme/field-notes.css">
 <link rel="stylesheet" href="theme/portrait-schemes.css">
+<link rel="stylesheet" href="theme/ledger.css">
 <script defer src="helia/runtime.js"></script>
 <script defer src="helia/search.js"></script>
 <script defer src="theme/glyphcraft.js"></script>
@@ -30,6 +31,7 @@
 <script defer src="theme/glyphgen.js"></script>
 <script defer src="theme/ornament.js"></script>
 <script defer src="theme/folio.js"></script>
+<script defer src="theme/fit-name.js"></script>
 <script defer src="theme/portrait.js"></script>
 </head>
 <body>
@@ -39,26 +41,28 @@
 <div class="helia-body">
 <header class="folio-masthead folio-masthead-flanked">
 <div class="folio-masthead-art glyph-on" aria-hidden="true">
-<h1 class="folio-masthead-name">Steven Schaefer</h1>
+<h1 class="folio-masthead-name"><span class="nm-pre">the notebook of</span><span class="nm-first">Steven</span> <span class="nm-last">Schaefer</span></h1>
 </div>
 <nav class="folio-masthead-nav"><a class="helia-link" href="stevenschaefer.html">About Me</a><a class="helia-link" href="research.html">Research</a><a class="helia-entry-link" href="new.html" data-entry="new">New</a><a href="#search">Search</a></nav>
 </header>
 <div class="helia-home-hero">
-<p><img src="assets/9f7ae9cf117e744956b3de258d9485db6d0d67ec8d3e8ca4df7d5810a705b1cb.png" alt="Steven Schaefer" class="helia-home-photo" width="168" height="168"></p>
+<p><img src="assets/202c57b73a7e2080cdd1806c799ff9f7bf69dfb0ad400bec72d2e18680611918.png" alt="Steven Schaefer" class="helia-home-photo" width="168" height="168"><span class="portrait-part" data-part="petal" aria-hidden="true"></span><span class="portrait-part" data-part="stem" aria-hidden="true"></span><span class="portrait-part" data-part="star" aria-hidden="true"></span><span class="portrait-part" data-part="star-petal" aria-hidden="true"></span><span class="portrait-part" data-part="stripes" aria-hidden="true"></span><span class="portrait-part" data-part="lips" aria-hidden="true"></span><span class="portrait-part" data-part="brows" aria-hidden="true"></span><span class="portrait-part" data-part="nose" aria-hidden="true"></span><span class="portrait-part" data-part="shadow" aria-hidden="true"></span><span class="portrait-part" data-part="letter-s" aria-hidden="true"></span><span class="portrait-part" data-part="letter-v" aria-hidden="true"></span></p>
 <div class="helia-home-intro">
 <h1 class="helia-home-name">Steven Schaefer</h1>
 <p>I am a PhD candidate at the <a class="helia-entry-link" href="university-of-michigan.html" data-entry="university-of-michigan">University of Michigan</a>, where I am advised by <a class="helia-entry-link" href="maxsnew.html" data-entry="maxsnew">Max New</a>.</p>
 <section class="helia-transclusion" data-entry="interests" data-depth="1" id="interests">
 <div class="helia-transclusion-body">
 <div class="helia-entry" data-entry="interests" data-kind="note">
-<p>I study the design and implementation of intrinsically correct software. In a sufficiently rich type system, a program’s type signature alone can carry a proof that it behaves as specified.</p>
+<p>I study the design and implementation of intrinsically correct software. <br> In a sufficiently rich type system, a program’s type signature alone can carry a proof that it behaves as specified.</p>
 <p>I am especially interested in verified compiler frontends, where parsing and typechecking algorithms can be built <em>correct-by-construction</em>.</p>
 </div>
 </div>
 </section>
 </div>
-<div class="helia-home-links"><span class="helia-link-ext" data-scheme="mailto" title="mailto:stschaef@umich.edu"><a class="helia-link" href="mailto:stschaef@umich.edu">stschaef@umich.edu</a></span><a class="helia-link helia-external" href="https://github.com/stschaef">GitHub</a><a class="helia-link helia-external" href="https://mathstodon.xyz/@stschaef">Mastodon</a><a class="helia-link helia-external" href="https://orcid.org/0009-0007-1258-9501">ORCID</a></div>
+<div class="helia-home-links"><a class="home-contact" href="mailto:stschaef@umich.edu" data-kind="email" title="Email: stschaef@umich.edu"><span class="home-contact-label">Email</span><span class="home-contact-value">stschaef@umich.edu</span></a><a class="home-contact" href="https://github.com/stschaef" data-kind="github" title="GitHub: stschaef"><span class="home-contact-label">GitHub</span><span class="home-contact-value">stschaef</span></a><a class="home-contact" href="https://mathstodon.xyz/@stschaef" data-kind="mastodon" title="Mastodon: @stschaef@mathstodon.xyz"><span class="home-contact-label">Mastodon</span><span class="home-contact-value">@stschaef@mathstodon.xyz</span></a><a class="home-contact" href="https://orcid.org/0009-0007-1258-9501" data-kind="orcid" title="ORCID: 0009-0007-1258-9501"><span class="home-contact-label">ORCID</span><span class="home-contact-value">0009-0007-1258-9501</span></a><a class="home-contact" href="https://scholar.google.com/citations?user=Fp_-BMEAAAAJ&amp;hl=en" data-kind="scholar" title="Scholar: Google Scholar"><span class="home-contact-label">Scholar</span><span class="home-contact-value">Google Scholar</span></a><a class="home-contact" href="https://dblp.org/pid/198/3536.html" data-kind="dblp" title="dblp: dblp"><span class="home-contact-label">dblp</span><span class="home-contact-value">dblp</span></a></div>
+<div class="ledger-field" aria-hidden="true"></div>
 </div>
+<div class="helia-home-sections">
 <section class="helia-heading-section" data-level="1">
 <details open>
 <summary class="helia-heading-summary"><h2 class="helia-heading">Research Interests</h2>
@@ -2129,10 +2133,21 @@
 <div class="helia-entry" data-entry="teaching" data-kind="note">
 <div class="helia-home-list">
 <div class="helia-query-rows">
+<div class="helia-query-item" data-entry="eecs-203-winter-2027" data-date="0">
+<section class="helia-transclusion" data-entry="eecs-203-winter-2027" data-depth="2">
+<details>
+<summary class="helia-transclusion-summary"><h3 class="helia-transclusion-title" id="eecs-203-winter-2027"><span class="helia-title">Discrete Mathematics</span>&nbsp;<a class="helia-slug" href="eecs-203-winter-2027.html">eecs-203-winter-2027</a><span class="helia-byline">EECS 203 · Winter 2027 · <span class="helia-entry-link" data-entry="university-of-michigan">University of Michigan</span></span></h3></summary>
+<div class="helia-transclusion-body">
+<div class="helia-entry" data-entry="eecs-203-winter-2027" data-kind="course">
+</div>
+</div>
+</details>
+</section>
+</div>
 <div class="helia-query-item" data-entry="eecs-483-fall-2023" data-date="0">
 <section class="helia-transclusion" data-entry="eecs-483-fall-2023" data-depth="2">
 <details>
-<summary class="helia-transclusion-summary"><h3 class="helia-transclusion-title" id="eecs-483-fall-2023"><span class="helia-title">Compiler Construction</span>&nbsp;<a class="helia-slug" href="eecs-483-fall-2023.html">eecs-483-fall-2023</a><span class="helia-byline">EECS 483 · Fall 2023 · University of Michigan</span></h3></summary>
+<summary class="helia-transclusion-summary"><h3 class="helia-transclusion-title" id="eecs-483-fall-2023"><span class="helia-title">Compiler Construction</span>&nbsp;<a class="helia-slug" href="eecs-483-fall-2023.html">eecs-483-fall-2023</a><span class="helia-byline">EECS 483 · Fall 2023 · <span class="helia-entry-link" data-entry="university-of-michigan">University of Michigan</span></span></h3></summary>
 <div class="helia-transclusion-body">
 <div class="helia-entry" data-entry="eecs-483-fall-2023" data-kind="course">
 <div class="helia-course-role">Graduate student instructor · Instructor <a class="helia-entry-link" href="maxsnew.html" data-entry="maxsnew">Max S. New</a> · With <a class="helia-entry-link" href="danielcalco.html" data-entry="danielcalco">Daniel Calco</a></div>
@@ -2166,6 +2181,7 @@
 </div>
 </details>
 </section>
+</div>
 </div>
 </article>
 <div class="helia-identity"><span class="helia-id">home</span> <span class="helia-kind">home</span> <span class="helia-path">entries/home/home.hel</span></div>

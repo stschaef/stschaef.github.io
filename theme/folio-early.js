@@ -1,20 +1,23 @@
 // Run in <head> before the page is drawn ([theme] head-js): the reader's saved settings from the
 // panel, set on <html> exactly as folio.js sets them, so nothing redraws once folio.js runs.
 (function () {
-  var r = document.documentElement, c = {}, scheme = "coneflower", mode = "still";
+  var r = document.documentElement, c = {}, scheme = "rubric-night", mode = "still";
   try { c = JSON.parse(localStorage.getItem("folio-config") || "{}") || {}; } catch (e) {}
   try { scheme = localStorage.getItem("folio-scheme") || scheme; } catch (e) {}
   try { mode = localStorage.getItem("folio-ornament") || mode; } catch (e) {}
   if (scheme !== "folk") r.setAttribute("data-folio-scheme", scheme);
+  r.setAttribute("data-folio-layout", c.layout || (scheme.indexOf("field-notes") === 0 ? "centred" : "ledger"));
   r.setAttribute("data-folio-box", c.boxes || "double");
-  r.setAttribute("data-folio-hyphens", c.hyphens || "penalty");
+  r.setAttribute("data-folio-hyphens", c.hyphens || "none");
+  var ty = "young"; try { ty = localStorage.getItem("folio-type") || ty; } catch (e) {}
+  r.setAttribute("data-folio-type", ty);
   if (mode === "off") r.classList.add("folio-plain");
 
   // What a precomputed ornament depends on besides the page: the theme, the window, the reader's
   // settings and the ornament library. (folio.js stores snapshots under the same signature.)
   window.folioSnapSig = function () {
     var v = [window.heliaThemeVersion || "", window.innerWidth, window.devicePixelRatio];
-    ["folio-ornament", "folio-config", "folio-scheme", "folio-pattern", "folio-density", "folio-ornaments"].forEach(function (k) {
+    ["folio-ornament", "folio-config", "folio-scheme", "folio-pattern", "folio-density", "folio-type", "folio-ornaments"].forEach(function (k) {
       var x = null; try { x = localStorage.getItem(k); } catch (e) {}
       v.push(x == null ? "" : k === "folio-ornaments" ? x.length : x);
     });

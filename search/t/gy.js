@@ -1,1 +1,1 @@
-heliaSearchData("t/gy",{"gylterud":[1444,32,41,128],"gymnasium":[1157,160],"gyula":[1481,128],"gyulaantalmago":[1481,32],"gyurgyik":[470,32,250,128]});
+heliaSearchData("t/gy",{"gylterud":[1445,32,41,128],"gymnasium":[1158,160],"gyula":[1482,128],"gyulaantalmago":[1482,32],"gyurgyik":[470,32,250,128]});

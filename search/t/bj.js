@@ -1,1 +1,1 @@
-heliaSearchData("t/bj",{"bjørn":[1438,32,1260,128]});
+heliaSearchData("t/bj",{"bjørn":[1439,32,1260,128]});

@@ -209,6 +209,7 @@
   // ---------------------------------------------------------------- margins
   // `from` + `into`: extend an existing layer downward from height `from` (the page grew),
   // leaving everything already drawn above it untouched.
+  const STRUCTURED = ["vine", "rosettes", "lattice", "interlace", "tiles", "sampler", "frieze", "tree", "lace", "constellation", "compose", "hats", "aperiodic"];
   function margins(doc, o, H, from, into, fullH) {
     // (stowaways are added at the end, once the margin's own glyphs have claimed their spots)
     const L = into || layer(doc, "glyph-margins", "position:absolute;left:0;top:0;width:100%;z-index:0");
@@ -225,13 +226,16 @@
     // text), as wide as the room allows up to 160px.
     const gap = 34, pageW = doc.documentElement.clientWidth;
     const roomL = col.left - gap, roomR = pageW - col.right - gap;
-    const band = Math.min(420, Math.min(roomL, roomR) - 12);   // grows with the room (wide screens, zoomed out)
+    // the ledger layout keeps the text flush left: one band, on the right
+    const ledger = doc.documentElement.getAttribute("data-folio-layout") === "ledger";
+    const band = ledger ? Math.min(620, roomR - 12) : Math.min(420, Math.min(roomL, roomR) - 12);   // grows with the room (wide screens, zoomed out)
     if (band < 28) { L._none = true; return L; }   // no room for margins
     L._none = false;
     const base = 22 * o.size;
     L.style.fontSize = base + "px";
     const toks = tokens(o);
     const sides = [{ x: roomL / 2, dir: -1, key: "L", edge: col.left - 14 }, { x: col.right + gap + roomR / 2, dir: 1, key: "R", edge: col.right + 14 }];
+    if (ledger) sides.shift();
     const y0 = from != null ? Math.max(col.top + 10, from) : col.top + 10, y1 = H - 20, yEnd = (fullH || H) - 20;
     // With a gasket layout the required placements (o.place) are laid out first, horizontally, and
     // the margins are packed around them; stowaways() then puts them where they were reserved.
@@ -247,7 +251,7 @@
         let tw = 0; for (const it of d.items) if (!it.seg && it.tok) { cv.font = ((it.s || 1) * base * (it.code ? 0.82 : 1)) + "px " + (it.math ? '"Helia Math", serif' : it.code ? '"JetBrains Mono", monospace' : FONT); tw = Math.max(tw, cv.measureText(it.tok).width + Math.abs(it.x || 0) * base * 2); }
         const w = Math.max(d.w * base, tw) + 6, h = Math.max(d.h, 0.6) * base + 4;
         for (let t = 0; t < 60; t++) {
-          const side = sides[(idx + (t % 2)) % 2];
+          const side = sides[(idx + (t % 2)) % sides.length];
           const lo = side.x - band / 2 + w / 2, hi = side.x + band / 2 - w / 2; if (hi < lo) continue;
           const x = lo + rr() * (hi - lo), y = y0 + 160 + rr() * Math.max(1, yEnd - y0 - 320);
           if (res.every(q => Math.abs(q.y - y) > (q.h + h) / 2 + 60 || q.side !== side.key)) { res.push({ idx, d, side: side.key, x, y, w, h }); break; }
@@ -258,7 +262,7 @@
 
     for (const side of sides) {
       const r = rng(o.seed + "|" + side.key);
-      if (["vine", "rosettes", "lattice", "interlace", "tiles", "sampler", "frieze", "tree", "lace", "constellation", "compose", "hats", "aperiodic"].includes(o.margins)) {
+      if (STRUCTURED.includes(o.margins)) {
         structured(L, doc, o, side, y0, y1, H, band, base);
       } else if (o.margins === "chain" || o.margins === "border") {
         // A seeded motif "word" repeated down the margin with substitutions, so the
@@ -306,6 +310,17 @@
         }
       }
     }
+    // the ledger home page leaves a field beside the portrait (.ledger-field, theme/ledger.css):
+    // the margin's pattern grows into it too
+    const field = ledger && from == null && doc.querySelector(".ledger-field");
+    if (field && STRUCTURED.includes(o.margins)) {
+      // it runs on to where the right margin's band begins, so the two read as one field
+      const fr = field.getBoundingClientRect(), sy = doc.defaultView.scrollY, pad = base * 0.3;
+      const right = sides.length ? sides[sides.length - 1].x - band / 2 : fr.right;
+      const fx0 = fr.left + pad, fw = right - fx0, fh = fr.height - 2 * pad;
+      if (fw > 4 * base && fh > 4 * base)
+        structured(L, doc, o, { x: fx0 + fw / 2, dir: 1, key: "F", edge: fr.left }, fr.top + sy + pad, fr.bottom + sy - pad, H, fw, base);
+    }
     L._geom = { band, base, sides, y0: L._geom ? L._geom.y0 : y0, y1 };
     return L;
   }
@@ -315,6 +330,29 @@
   // name in Phoenician, set sideways along the margin like a scribe's note.
   const CAT = "ᓚᘏᗢ", NAME = "𐤎𐤕𐤅𐤍 𐤔𐤐𐤓";
   const CAT_COLOURS = ["#d98a3d", "#c46f24", "#7f7a74", "#969089"];
+  // Keep-out: the fixed search button in the top right corner (ledger layout). A motif (its
+  // glyphs share a data-piece) that would touch the button is left out whole, so the ornament
+  // goes round the button rather than under it.
+  function keepClear(doc, L) {
+    if (!L || doc.documentElement.getAttribute("data-folio-layout") !== "ledger") return;
+    const btn = doc.querySelector(".helia-search-button");
+    if (!btn) return;
+    const b = btn.getBoundingClientRect(), sy = doc.defaultView.scrollY, pad = 16;
+    const box = [b.left - pad, b.top + sy - pad, b.right + pad, b.bottom + sy + pad];
+    const hit = new Set(), loose = [];
+    // from the glyphs' own placements (the snapshot's layer is measured before it is in the page)
+    const base = parseFloat(L.style.fontSize) || 22;
+    L.querySelectorAll(".glyph-orn").forEach(function (e) {
+      if (e._x == null || e._y == null || e._y > box[3] + 160) return;
+      const r = base * (parseFloat(e.style.fontSize) || 1) * 0.6;
+      if (e._x + r < box[0] || e._x - r > box[2] || e._y + r < box[1] || e._y - r > box[3]) return;
+      const k = e.getAttribute("data-piece");
+      if (k) hit.add(k); else loose.push(e);
+    });
+    loose.forEach(function (e) { e.remove(); });
+    if (hit.size) L.querySelectorAll(".glyph-orn[data-piece]").forEach(function (e) { if (hit.has(e.getAttribute("data-piece"))) e.remove(); });
+  }
+
   function stowaways(doc, o, L, need) {
     if (o.stowaways === false) return;
     need = need || { o: true, g: true, name: true };
@@ -1624,7 +1662,7 @@
     margins(doc, o, H0, null, L, HM);
     if (L._none) return null;
     L.style.height = HM + "px";
-    stowaways(doc, o, L);
+    stowaways(doc, o, L); keepClear(doc, L);
     // only the bands around where the reader will be are kept (the live build still draws, and
     // the snapshot's glyphs match, everything from the top)
     // (and the top screen: before restoring a scroll position the browser may paint the top)
@@ -1681,7 +1719,7 @@
       const none = !L || L._none;
       doc.documentElement.classList.toggle("glyph-no-margins", none);
       if (none) { made.filter(e => e !== L).forEach(e => e.remove()); if (o.onBuild) o.onBuild(); return; }
-      stowaways(doc, o, L);
+      stowaways(doc, o, L); keepClear(doc, L);
       // (the page as this first build measured it is what the next load's build will measure;
       // it can change right after, so a precompute of the next visit happens here)
       if (o.afterFirstBuild && !firstBuilt) { firstBuilt = true; o.afterFirstBuild(); }
@@ -1739,7 +1777,7 @@
       for (const e of Lm.querySelectorAll(".glyph-cat, .glyph-name, .glyph-stow")) if (gone(e)) {
         need[e.dataset.stow != null ? e.dataset.stow : e.dataset.cat || "name"] = true; need.any = e.dataset.stow != null || need.any; e.remove();
       }
-      if (g && (need.o || need.g || need.name || need.any)) { const y1 = g.y1; g.y1 = H - 20; stowaways(doc, o, Lm, need); g.y1 = y1; }
+      if (g && (need.o || need.g || need.name || need.any)) { const y1 = g.y1; g.y1 = H - 20; stowaways(doc, o, Lm, need); g.y1 = y1; keepClear(doc, Lm); }
       if (o.onBuild) o.onBuild();
     };
     if (doc.defaultView.ResizeObserver) {
@@ -1776,7 +1814,9 @@
   var mode = "still";   // motion off unless a reader turns it on (">motion on")
   try { var saved = localStorage.getItem(KEY); if (saved === "full" || saved === "still" || saved === "off") mode = saved; } catch (e) {}
   // density of the margins: sparse, normal or dense (">density …")
-  var density = "normal"; try { density = localStorage.getItem("folio-density") || "normal"; } catch (e) {}
+  // (the ledger layout packs its ornament greedily: dense unless the reader chose otherwise)
+  var density = document.documentElement.getAttribute("data-folio-layout") === "ledger" ? "dense" : "normal";
+  try { density = localStorage.getItem("folio-density") || density; } catch (e) {}
   OPTS.densityLevel = density;
 
   var G = null, io = null, fx = null, sw = null;
@@ -1893,7 +1933,7 @@
 
   // Colour schemes and the ⚙ panel (for visitors): a gear beside Search opens a small panel to pick or shuffle
   // the colour scheme and to turn the ornament or its motion off (all remembered per device).
-  var SCHEMES = [["folk", "Classic", ["#c2413b", "#4f7d3f", "#3f6fb3", "#b8860b", "#7d4f9e"]], ["verdant", "Forest", ["#2f6b3a", "#b8860b", "#8a3a2e", "#4f7fa0", "#7a4f86"]], ["celadon", "Sage", ["#2e6e5e", "#7a9a3a", "#b5654a", "#3f6f9a", "#c29a2e"]], ["moss", "Olive", ["#4d5a1f", "#a6802a", "#7a4a2a", "#3b5a4a", "#a5512e"]], ["lapis", "Royal blue", ["#1f3f95", "#b08a2e", "#a0302a", "#3f7a5a", "#6a3f8f"]], ["prussian", "Navy", ["#274b7a", "#b58a2e", "#9a4a6a", "#3f7a7a", "#b0603a"]], ["cyanotype", "Blueprint", ["#1d5c9c", "#1d5c9c", "#6f9ccc", "#10304f", "#5a8fc4"]], ["delft", "Blue and white", ["#1f4ea3", "#2f65c0", "#6b8fd1", "#1d2a4a", "#0f2f6f"]], ["gilt", "Crimson and gold", ["#8e1b1b", "#1d3f8f", "#b08a2e", "#2f5a33", "#5e3a7a"]], ["dala", "Rust", ["#b5452a", "#2f7a78", "#d19a2a", "#5b7a3a", "#2e5a9a"]], ["matyo", "Bright", ["#d6243e", "#1f7a4d", "#2458b8", "#f2a900", "#8e3fa8"]], ["vyshyvanka", "Red and black", ["#b3121f", "#1a1714", "#b3121f", "#6b645a", "#7a0f18"]], ["otomi", "Vivid", ["#d6127a", "#0a8f8f", "#ef6c1a", "#6a3fb5", "#3f9a2f"]], ["night-garden", "Lavender", ["#7a4fa3", "#b8547a", "#b89a3a", "#3f7a6f", "#3f5fa3"]], ["riso", "Pink and blue", ["#ff48b0", "#0078bf", "#ff48b0", "#0078bf", "#f2c200"]], ["sampler", "Linen", ["#b0635a", "#6f8a6a", "#6f7fa3", "#b58f5a", "#8a6a8f"]], ["cmyk", "CMYK", ["#e6007e", "#00a0e3", "#f5c400", "#111111", "#e5332a"]], ["twin-peaks", "Twin Peaks", ["#9b1c1c", "#2f5d3a", "#4f7fb0", "#b9783c", "#1d1714"]], ["field-notes", "Field Notes", ["#c2506b", "#b7924a", "#7a5c8e", "#8a8450", "#8a5a83"]], ["field-notes-tenenbaum", "Field Notes: Tenenbaum", ["#b0322f", "#c9962f", "#5d6f8b", "#6e7a4a", "#7a5a83"]], ["field-notes-desert", "Field Notes: Desert Motel", ["#d96f3d", "#e0a640", "#4b9ab0", "#7a8a4a", "#9a6a8a"]], ["coneflower", "Coneflower", ["#b01473", "#616d35", "#d4895f", "#bb595e", "#8a5a1f"]], ["neon-mask", "Neon Mask", ["#ff4fa3", "#b6e34a", "#ffb879", "#6fd6e6", "#ffcdc1"]], ["zine", "Zine", ["#b01473", "#616d35", "#d4895f", "#bb595e", "#0c0608"]]];
+  var SCHEMES = [["folk", "Classic", ["#c2413b", "#4f7d3f", "#3f6fb3", "#b8860b", "#7d4f9e"]], ["verdant", "Forest", ["#2f6b3a", "#b8860b", "#8a3a2e", "#4f7fa0", "#7a4f86"]], ["celadon", "Sage", ["#2e6e5e", "#7a9a3a", "#b5654a", "#3f6f9a", "#c29a2e"]], ["moss", "Olive", ["#4d5a1f", "#a6802a", "#7a4a2a", "#3b5a4a", "#a5512e"]], ["lapis", "Royal blue", ["#1f3f95", "#b08a2e", "#a0302a", "#3f7a5a", "#6a3f8f"]], ["prussian", "Navy", ["#274b7a", "#b58a2e", "#9a4a6a", "#3f7a7a", "#b0603a"]], ["cyanotype", "Blueprint", ["#1d5c9c", "#1d5c9c", "#6f9ccc", "#10304f", "#5a8fc4"]], ["delft", "Blue and white", ["#1f4ea3", "#2f65c0", "#6b8fd1", "#1d2a4a", "#0f2f6f"]], ["gilt", "Crimson and gold", ["#8e1b1b", "#1d3f8f", "#b08a2e", "#2f5a33", "#5e3a7a"]], ["dala", "Rust", ["#b5452a", "#2f7a78", "#d19a2a", "#5b7a3a", "#2e5a9a"]], ["matyo", "Bright", ["#d6243e", "#1f7a4d", "#2458b8", "#f2a900", "#8e3fa8"]], ["vyshyvanka", "Red and black", ["#b3121f", "#1a1714", "#b3121f", "#6b645a", "#7a0f18"]], ["otomi", "Vivid", ["#d6127a", "#0a8f8f", "#ef6c1a", "#6a3fb5", "#3f9a2f"]], ["night-garden", "Lavender", ["#7a4fa3", "#b8547a", "#b89a3a", "#3f7a6f", "#3f5fa3"]], ["riso", "Pink and blue", ["#ff48b0", "#0078bf", "#ff48b0", "#0078bf", "#f2c200"]], ["sampler", "Linen", ["#b0635a", "#6f8a6a", "#6f7fa3", "#b58f5a", "#8a6a8f"]], ["cmyk", "CMYK", ["#e6007e", "#00a0e3", "#f5c400", "#111111", "#e5332a"]], ["twin-peaks", "Twin Peaks", ["#9b1c1c", "#2f5d3a", "#4f7fb0", "#b9783c", "#1d1714"]], ["field-notes", "Field Notes", ["#c2506b", "#b7924a", "#7a5c8e", "#8a8450", "#8a5a83"]], ["field-notes-tenenbaum", "Field Notes: Tenenbaum", ["#b0322f", "#c9962f", "#5d6f8b", "#6e7a4a", "#7a5a83"]], ["field-notes-desert", "Field Notes: Desert Motel", ["#d96f3d", "#e0a640", "#4b9ab0", "#7a8a4a", "#9a6a8a"]], ["coneflower", "Coneflower", ["#b01473", "#616d35", "#d4895f", "#bb595e", "#8a5a1f"]], ["terminal", "Terminal", ["#f07167", "#e6b450", "#7fd88f", "#59c2ff", "#d2a6ff"]], ["terminal-paper", "Terminal paper", ["#c8352b", "#9a6a00", "#2f7d3b", "#0b63a8", "#7a3fb0"]], ["rubric-night", "Rubric Night", ["#e8503a", "#d9aa4c", "#8fbf9f", "#d77a95", "#86a3d8"]], ["neon-mask", "Neon Mask", ["#ff4fa3", "#b6e34a", "#ffb879", "#6fd6e6", "#ffcdc1"]], ["zine", "Zine", ["#b01473", "#616d35", "#d4895f", "#bb595e", "#0c0608"]]];
   var PATTERNS = [["rosettes", "Rosettes"], ["vine", "Vine"], ["sampler", "Sampler"], ["frieze", "Frieze"], ["tree", "Tree of life"],
     ["lace", "Lace"], ["constellation", "Constellation"], ["interlace", "Interlace"], ["tiles", "Star tiles"], ["hats", "Hats"], ["aperiodic", "Aperiodic"]];
   var MASTHEADS = [["flanked", "Flanked"], ["fraktur", "Fraktur"], ["arch", "Arch"], ["wreath", "Wreath"], ["both", "Arch and wreath"]];
@@ -1931,11 +1971,11 @@
   // previews changes in one browser and prints a replacement for this object.
   var HYPHENS = [["free", "Free"], ["penalty", "Heavy penalty"], ["none", "None (ragged right)"]];
   // patterns: null means every disjunct of the library's `patterns`; place: the guaranteed placements
-  var SITE = { schemes: keys(SCHEMES), patterns: null, masthead: "flanked", boxes: "double", hyphens: "penalty", place: true };
+  var SITE = { schemes: keys(SCHEMES), patterns: null, masthead: "flanked", boxes: "double", hyphens: "none", place: true };
   var CKEY = "folio-config", config = JSON.parse(JSON.stringify(SITE));
   try { var cs = JSON.parse(localStorage.getItem(CKEY) || "null"); if (cs) for (var ck in cs) config[ck] = cs[ck]; } catch (e) {}
   function saveConfig() { try { localStorage.setItem(CKEY, JSON.stringify(config)); } catch (e) {} }
-  var SKEY = "folio-scheme", scheme = "coneflower", PKEY = "folio-pattern", pattern = OPTS.margins;
+  var SKEY = "folio-scheme", scheme = "rubric-night", PKEY = "folio-pattern", pattern = OPTS.margins;
   try { var ss = localStorage.getItem(SKEY); if (ss && SCHEMES.some(function (x) { return x[0] === ss; })) scheme = ss; } catch (e) {}
   var storedPattern = null;   // may name a library pattern, known only once the library loads
   try { storedPattern = localStorage.getItem(PKEY); if (storedPattern && PATTERNS.some(function (x) { return x[0] === storedPattern; })) pattern = storedPattern; } catch (e) {}
@@ -1989,8 +2029,10 @@
   OPTS.margins = pattern;
   var redrawMasthead = null;
   function applyBoxes() {
+    // unless the reader chose one: centred for the Field Notes memo books, flush left otherwise
+    document.documentElement.setAttribute("data-folio-layout", config.layout || (String(scheme).indexOf("field-notes") === 0 ? "centred" : "ledger"));
     document.documentElement.setAttribute("data-folio-box", config.boxes || "double");
-    document.documentElement.setAttribute("data-folio-hyphens", config.hyphens || "penalty");
+    document.documentElement.setAttribute("data-folio-hyphens", config.hyphens || "none");
   }
   function setBoxes(k) { config.boxes = k; saveConfig(); applyBoxes(); syncPanel(); }
   applyBoxes();
@@ -1999,6 +2041,7 @@
     if (scheme === "folk") root.removeAttribute("data-folio-scheme"); else root.setAttribute("data-folio-scheme", scheme);
     FOLK = scheme === "folk" ? FOLK_HEX : FOLK_VARS;
     OPTS.palette = scheme === "folk" ? "folk" : "theme";
+    applyBoxes();
   }
   function redraw() {
     if (G) { G.destroy(); G = null; }
@@ -2013,7 +2056,7 @@
     var pick = function (xs, cur) { var o = xs.filter(function (x) { return x !== cur; }); return o.length ? o[Math.floor(Math.random() * o.length)] : cur; };
     // the themed schemes (theme/twin-peaks.css, theme/field-notes.css, theme/portrait-schemes.css)
     // are offered in the panel but never drawn by a shuffle
-    var THEMED = ["twin-peaks", "coneflower", "neon-mask", "zine"];
+    var THEMED = ["twin-peaks", "coneflower", "neon-mask", "zine", "rubric-night", "terminal", "terminal-paper"];
     var drawable = config.schemes.filter(function (k) { return THEMED.indexOf(k) < 0 && k.indexOf("field-notes") !== 0; });
     scheme = pick(drawable.length ? drawable : ["folk"], scheme);
     var en = enabledPatterns().filter(function (x) { return x !== pattern; });
@@ -2264,8 +2307,6 @@
     name.setAttribute("role", "link"); name.tabIndex = 0; name.title = "Reload";
     name.addEventListener("click", function () { location.reload(); });
     name.addEventListener("keydown", function (ev) { if (ev.key === "Enter") location.reload(); });
-    var srch = nav && nav.querySelector('a[href="#search"]');
-    if (srch) srch.addEventListener("click", function (ev) { ev.preventDefault(); var b = document.querySelector(".helia-search-button"); if (b) b.click(); });
     draw(art, kind);
     redrawMasthead = function () { draw(art, kind); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { draw(art, kind); });
@@ -2899,7 +2940,7 @@
     var gh = sec("Hyphenation", "Body text. Browsers have no TeX-style penalty; \"heavy penalty\" only breaks words of 10+ letters, leaving 4 on each side, and balances whole paragraphs.");
     HYPHENS.forEach(function (x) {
       var row = document.createElement("label"); row.className = "folio-cfg-item";
-      var rb = document.createElement("input"); rb.type = "radio"; rb.name = "folio-hyphens"; rb.checked = (config.hyphens || "penalty") === x[0];
+      var rb = document.createElement("input"); rb.type = "radio"; rb.name = "folio-hyphens"; rb.checked = (config.hyphens || "none") === x[0];
       rb.addEventListener("change", function () { config.hyphens = x[0]; saveConfig(); applyBoxes(); configurator(); });
       row.appendChild(rb); row.appendChild(document.createTextNode(x[1])); gh.appendChild(row);
     });
@@ -3233,6 +3274,19 @@
       } });
     });
     list.push({ title: "Motion off", words: "motion off still", run: function () { setMode("still"); } });
+    [["centred", "Layout: centred"], ["ledger", "Layout: flush left (ledger)"]].forEach(function (ly) {
+      list.push({ title: ly[1], words: "layout " + ly[0] + (ly[0] === "ledger" ? " left flush justify ragged" : " center centre middle"), run: function () {
+        config.layout = ly[0]; saveConfig(); applyBoxes(); redraw();
+      } });
+    });
+    [["young", "Type: Vollkorn + Young Serif (default)"], ["vollkorn", "Type: Vollkorn + Vollkorn SC"], ["literata", "Type: Literata + Fraunces"],
+     ["alegreya", "Type: Alegreya + Alegreya SC"], ["spectral", "Type: Spectral + Cinzel"], ["source", "Type: Source Serif + IM Fell"]].forEach(function (ty) {
+      list.push({ title: ty[1], words: "type font typeface " + ty[0] + (ty[0] === "young" ? " default reset" : ""), run: function () {
+        try { if (ty[0] === "young") localStorage.removeItem("folio-type"); else localStorage.setItem("folio-type", ty[0]); } catch (e) {}
+        document.documentElement.setAttribute("data-folio-type", ty[0]);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw); else redraw();
+      } });
+    });
     BOXES.forEach(function (bx) { list.push({ title: "Boxes: " + bx[1], words: "boxes box border " + bx[1] + " " + bx[0], run: function () { setBoxes(bx[0]); } }); });
     list.push({ title: "Redraw the ornament", words: "redraw reload refresh ornament", run: function () { VISIT = String(Date.now()); redraw(); } });
     list.push({ title: "Reload the page", words: "reload refresh page", run: function () { location.reload(); } });
@@ -3350,4 +3404,99 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
+})();
+
+// Search links (the home masthead's "Search", any a[href="#search"]) open the search palette,
+// whatever the build: with or without the top bar.
+(function () {
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href="#search"]');
+    if (!a) return;
+    var b = document.querySelector(".helia-search-button");
+    if (!b) return;
+    ev.preventDefault();
+    b.click();
+  });
+})();
+
+// Link previews, after gwern.net: hovering a link to another page of the site opens a box with
+// that page's title and the start of its text; links inside a preview open previews of their own.
+// Pointer devices only (a tap follows the link).
+(function () {
+  if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  var cache = {}, stack = [], openT = null, closeT = null;
+  function target(a) {
+    if (!a || a.closest(".folio-masthead-nav, .helia-topbar, .helia-search, .folio-pop, .helia-home-links")) return null;
+    var href = a.getAttribute("href");
+    if (!href || href.charAt(0) === "#" || /^(mailto|javascript):/.test(href)) return null;
+    var u; try { u = new URL(href, location.href); } catch (e) { return null; }
+    if (u.origin !== location.origin || !/\.html$/.test(u.pathname) || u.pathname === location.pathname) return null;
+    return u.origin + u.pathname;
+  }
+  function load(url) {
+    if (!cache[url]) cache[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
+      var d = new DOMParser().parseFromString(html, "text/html");
+      var page = d.querySelector(".helia-page");
+      var h = d.querySelector(".helia-header .helia-heading, .helia-home-name");
+      if (h) { h = h.cloneNode(true); h.querySelectorAll(".helia-taxon").forEach(function (x) { x.remove(); }); }
+      var title = (h ? h.textContent : d.title || url).replace(/\s+/g, " ").trim();
+      var body = d.querySelector(".helia-body");
+      var frag = document.createElement("div"); frag.className = "folio-popup-body";
+      if (body) {
+        var n = 0;
+        Array.prototype.forEach.call(body.children, function (c) {
+          if (n >= 6 || c.matches("script, style, .glyph-layer, header, .folio-masthead")) return;
+          frag.appendChild(document.importNode(c, true)); n++;
+        });
+      }
+      frag.querySelectorAll("details").forEach(function (x) { x.removeAttribute("open"); });
+      frag.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); });
+      return { title: title, kind: page ? page.getAttribute("data-kind") || "" : "", body: frag };
+    });
+    return cache[url];
+  }
+  function closeFrom(i) { while (stack.length > i) { var s = stack.pop(); s.el.remove(); } }
+  function hovered(s) { return s.el.matches(":hover") || s.link.matches(":hover"); }
+  function sweep() {
+    // close from the top while neither a preview nor the link that opened it is under the pointer
+    for (var i = stack.length - 1; i >= 0; i--) {
+      if (stack.slice(i).some(hovered)) break;
+      closeFrom(i);
+    }
+  }
+  function open(a, url) {
+    var inside = -1;
+    stack.forEach(function (s, i) { if (s.el.contains(a)) inside = i; });
+    closeFrom(inside + 1);
+    if (stack.some(function (s) { return s.link === a; })) return;
+    load(url).then(function (p) {
+      if (!a.matches(":hover")) return;
+      var el = document.createElement("div"); el.className = "folio-popup"; el.setAttribute("role", "tooltip");
+      var head = document.createElement("div"); head.className = "folio-popup-head";
+      var t = document.createElement("a"); t.className = "folio-popup-title"; t.href = url; t.textContent = p.title;
+      var k = document.createElement("span"); k.className = "folio-popup-kind"; k.textContent = p.kind && p.kind !== "note" ? p.kind : "";
+      head.appendChild(t); head.appendChild(k); el.appendChild(head);
+      el.appendChild(p.body.cloneNode(true));
+      document.body.appendChild(el);
+      var r = a.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, vw = document.documentElement.clientWidth;
+      var x = Math.max(8, Math.min(vw - w - 8, r.left)), y = r.bottom + 6;
+      if (y + h > innerHeight - 8 && r.top - h - 6 > 8) y = r.top - h - 6;
+      el.style.left = (x + scrollX) + "px"; el.style.top = (y + scrollY) + "px";
+      el.addEventListener("mouseleave", function () { clearTimeout(closeT); closeT = setTimeout(sweep, 280); });
+      stack.push({ link: a, el: el });
+    }).catch(function () {});
+  }
+  document.addEventListener("mouseover", function (ev) {
+    var a = ev.target.closest && ev.target.closest("a[href]"), url = target(a);
+    if (!url) return;
+    clearTimeout(openT); clearTimeout(closeT);
+    openT = setTimeout(function () { open(a, url); }, 320);
+  });
+  document.addEventListener("mouseout", function (ev) {
+    var a = ev.target.closest && ev.target.closest("a[href]");
+    if (a) clearTimeout(openT);
+    clearTimeout(closeT); closeT = setTimeout(sweep, 280);
+  });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeFrom(0); });
+  addEventListener("scroll", function () { if (stack.length && !stack.some(hovered)) closeFrom(0); }, { passive: true });
 })();

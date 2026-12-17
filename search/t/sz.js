@@ -1,1 +1,1 @@
-heliaSearchData("t/sz",{"szamozvancev":[998,128,231,32,223,32]});
+heliaSearchData("t/sz",{"szamozvancev":[998,128,232,32,223,32]});

@@ -1,1 +1,1 @@
-heliaSearchData("t/zu",{"zu":[712,160,903,160],"zucker":[2894,128,308,32],"zuidema":[1832,128],"zulfikar":[429,32,3849,128],"zulfikarramzan":[4278,32],"zulip":[3363,2],"zurich":[1162,160,469,160,2341,160]});
+heliaSearchData("t/zu",{"zu":[712,160,904,160],"zucker":[2895,128,308,32],"zuidema":[1833,128],"zulfikar":[429,32,3850,128],"zulfikarramzan":[4279,32],"zulip":[3364,2],"zurich":[1163,160,469,160,2341,160]});
