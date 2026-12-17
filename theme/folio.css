@@ -675,3 +675,9 @@ html.folio-plain .folio-masthead-art .folio-masthead-name, html.glyph-no-margins
   width: 100% !important; text-align: center !important; margin: .6rem 0 .2rem !important; }
 html.folio-plain .folio-masthead-art, html.glyph-no-margins .folio-masthead-art { width: 100% !important; }
 
+
+/* ---- nothing in a note's header may be wider than the screen: a long [slug] wraps after its
+   hyphens (or anywhere, if one part is still too long), and the phone never inflates the text ---- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.helia-meta:has(.folio-id) { flex-wrap: wrap; }
+.helia-meta .folio-id { white-space: normal !important; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
