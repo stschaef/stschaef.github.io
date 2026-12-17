@@ -468,6 +468,11 @@
                        : (/\S/.test(n.data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
     for (let n = walk.nextNode(); n; n = walk.nextNode()) { range.selectNodeContents(n); for (const r of range.getClientRects()) add(r); }
     art.querySelectorAll("img, svg, canvas, video, iframe, table, pre, hr, figure, math, .helia-math, input, button, .glyph-layer").forEach(e => { if (seen(e)) add(e.getBoundingClientRect()); });
+    // text drawn by CSS (an entry link's "[slug]", a badge, a number) is in its element's boxes
+    art.querySelectorAll("a[data-entry], a[data-badge], span[data-badge]").forEach(e => {
+      if (!seen(e)) return;
+      for (const r of e.getClientRects()) if (r.width && r.height) add(r);
+    });
     // hanging markers (bullets, a fold's icon) are drawn by CSS, not text: the strip before each item
     art.querySelectorAll("li, summary, .helia-query-item, .helia-transclusion-summary, .helia-heading-summary").forEach(e => {
       if (!seen(e)) return;
@@ -1948,6 +1953,17 @@
       const w = doc.defaultView, b = page.getBoundingClientRect().bottom + w.scrollY;
       return Math.max(Math.ceil(b + (parseFloat(w.getComputedStyle(doc.body).paddingBottom) || 0)), w.innerHeight);
     };
+    // (drawn from sheets: the same sheets are laid again round the text as it is now; bands still
+    // waiting from the last laying are dropped with it)
+    const relay = () => {
+      const S = Lm._sheet, H = contentH();
+      Lm.querySelectorAll(".glyph-sh").forEach(e => e.remove());
+      Lm.style.height = H + "px";
+      Lm._sheet = Object.assign({}, S, { to: S.top });
+      fromSheets(Lm, doc, o, S.band, S.x0, null, H - 20); genH = H;
+      keepClear(doc, Lm);
+      if (o.onBuild) o.onBuild();
+    };
     const follow = () => {
       if (dead) return;
       if (!Lm || o.sea) { build(); return; }
@@ -1955,17 +1971,7 @@
       // field grow, and for the mask)
       const fine = doc.documentElement.getAttribute("data-folio-layout") === "ledger" && !doc.querySelector(".helia-home-hero");
       if (fine) { o._textBoxes = textBoxes(doc, doc.defaultView.scrollY); Lm._textBoxes = o._textBoxes; }
-      // (drawn from sheets: the same sheets are laid again round the text as it is now)
-      if (fine && Lm._sheet) {
-        const S = Lm._sheet, H = contentH();
-        Lm.querySelectorAll(".glyph-sh").forEach(e => e.remove());
-        Lm.style.height = H + "px";
-        Lm._sheet = Object.assign({}, S, { to: S.top });
-        fromSheets(Lm, doc, o, S.band, S.x0, null, H - 20); genH = H;
-        keepClear(doc, Lm);
-        if (o.onBuild) o.onBuild();
-        return;
-      }
+      if (fine && Lm._sheet) { relay(); return; }
       const H = contentH();
       Lm.style.height = H + "px";
       // a stretch never drawn is generated in chunks, between frames, as on the first build
@@ -1995,6 +2001,10 @@
       ro = new doc.defaultView.ResizeObserver(() => {
         const h = page.offsetHeight;
         const fine = doc.documentElement.getAttribute("data-folio-layout") === "ledger" && !doc.querySelector(".helia-home-hero");
+        // a note page's text moved (a section opened): the ornament it now lies on is masked here,
+        // after layout and before the frame is painted, so the text is never seen over it; the
+        // field is laid again round it a moment later (follow)
+        if (fine && Lm && h !== lastH) { o._textBoxes = textBoxes(doc, doc.defaultView.scrollY); Lm._textBoxes = o._textBoxes; if (Lm._sheet) { relay(); lastH = h; return; } keepClear(doc, Lm); }
         if (Math.abs(h - lastH) < (fine ? 4 : 40)) return;
         lastH = h; if (tw) return; clearTimeout(t); t = setTimeout(follow, 200);
       });
@@ -3630,86 +3640,4 @@
     ev.preventDefault();
     b.click();
   });
-})();
-
-// Link previews, after gwern.net: hovering a link to another page of the site opens a box with
-// that page's title and the start of its text; links inside a preview open previews of their own.
-// Pointer devices only (a tap follows the link).
-(function () {
-  if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  var cache = {}, stack = [], openT = null, closeT = null;
-  function target(a) {
-    if (!a || a.closest(".folio-masthead-nav, .helia-topbar, .helia-search, .folio-pop, .helia-home-links")) return null;
-    var href = a.getAttribute("href");
-    if (!href || href.charAt(0) === "#" || /^(mailto|javascript):/.test(href)) return null;
-    var u; try { u = new URL(href, location.href); } catch (e) { return null; }
-    if (u.origin !== location.origin || !/\.html$/.test(u.pathname) || u.pathname === location.pathname) return null;
-    return u.origin + u.pathname;
-  }
-  function load(url) {
-    if (!cache[url]) cache[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
-      var d = new DOMParser().parseFromString(html, "text/html");
-      var page = d.querySelector(".helia-page");
-      var h = d.querySelector(".helia-header .helia-heading, .helia-home-name");
-      if (h) { h = h.cloneNode(true); h.querySelectorAll(".helia-taxon").forEach(function (x) { x.remove(); }); }
-      var title = (h ? h.textContent : d.title || url).replace(/\s+/g, " ").trim();
-      var body = d.querySelector(".helia-body");
-      var frag = document.createElement("div"); frag.className = "folio-popup-body";
-      if (body) {
-        var n = 0;
-        Array.prototype.forEach.call(body.children, function (c) {
-          if (n >= 6 || c.matches("script, style, .glyph-layer, header, .folio-masthead")) return;
-          frag.appendChild(document.importNode(c, true)); n++;
-        });
-      }
-      frag.querySelectorAll("details").forEach(function (x) { x.removeAttribute("open"); });
-      frag.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); });
-      return { title: title, kind: page ? page.getAttribute("data-kind") || "" : "", body: frag };
-    });
-    return cache[url];
-  }
-  function closeFrom(i) { while (stack.length > i) { var s = stack.pop(); s.el.remove(); } }
-  function hovered(s) { return s.el.matches(":hover") || s.link.matches(":hover"); }
-  function sweep() {
-    // close from the top while neither a preview nor the link that opened it is under the pointer
-    for (var i = stack.length - 1; i >= 0; i--) {
-      if (stack.slice(i).some(hovered)) break;
-      closeFrom(i);
-    }
-  }
-  function open(a, url) {
-    var inside = -1;
-    stack.forEach(function (s, i) { if (s.el.contains(a)) inside = i; });
-    closeFrom(inside + 1);
-    if (stack.some(function (s) { return s.link === a; })) return;
-    load(url).then(function (p) {
-      if (!a.matches(":hover")) return;
-      var el = document.createElement("div"); el.className = "folio-popup"; el.setAttribute("role", "tooltip");
-      var head = document.createElement("div"); head.className = "folio-popup-head";
-      var t = document.createElement("a"); t.className = "folio-popup-title"; t.href = url; t.textContent = p.title;
-      var k = document.createElement("span"); k.className = "folio-popup-kind"; k.textContent = p.kind && p.kind !== "note" ? p.kind : "";
-      head.appendChild(t); head.appendChild(k); el.appendChild(head);
-      el.appendChild(p.body.cloneNode(true));
-      document.body.appendChild(el);
-      var r = a.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, vw = document.documentElement.clientWidth;
-      var x = Math.max(8, Math.min(vw - w - 8, r.left)), y = r.bottom + 6;
-      if (y + h > innerHeight - 8 && r.top - h - 6 > 8) y = r.top - h - 6;
-      el.style.left = (x + scrollX) + "px"; el.style.top = (y + scrollY) + "px";
-      el.addEventListener("mouseleave", function () { clearTimeout(closeT); closeT = setTimeout(sweep, 280); });
-      stack.push({ link: a, el: el });
-    }).catch(function () {});
-  }
-  document.addEventListener("mouseover", function (ev) {
-    var a = ev.target.closest && ev.target.closest("a[href]"), url = target(a);
-    if (!url) return;
-    clearTimeout(openT); clearTimeout(closeT);
-    openT = setTimeout(function () { open(a, url); }, 320);
-  });
-  document.addEventListener("mouseout", function (ev) {
-    var a = ev.target.closest && ev.target.closest("a[href]");
-    if (a) clearTimeout(openT);
-    clearTimeout(closeT); closeT = setTimeout(sweep, 280);
-  });
-  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeFrom(0); });
-  addEventListener("scroll", function () { if (stack.length && !stack.some(hovered)) closeFrom(0); }, { passive: true });
 })();

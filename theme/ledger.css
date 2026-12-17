@@ -224,6 +224,16 @@ html:root[data-folio-scheme="rubric-night"]:not([data-theme="__folio"]) {
 :root[data-folio-layout="ledger"] .helia-home-sections p { margin: 0 0 .5em !important; }
 :root[data-folio-layout="ledger"] .helia-home-sections .helia-slug { display: none !important; }
 
+/* the sections keep their columns: Research Interests and Publications, then Talks, then Teaching and
+   Navigating (a balanced flow moved them between columns whenever one folded or the width changed) */
+:root[data-folio-layout="ledger"] .helia-home-sections { container: ledger-sections / inline-size; }
+@container ledger-sections (min-width: 42.4rem) {
+  :root[data-folio-layout="ledger"] .helia-home-sections > .helia-heading-section:nth-child(3) { break-before: column; -webkit-column-break-before: always; }
+}
+@container ledger-sections (min-width: 64.8rem) {
+  :root[data-folio-layout="ledger"] .helia-home-sections > .helia-heading-section:nth-child(4) { break-before: column; -webkit-column-break-before: always; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root[data-folio-layout="ledger"] .helia-home-sections > .helia-heading-section,
   :root[data-folio-layout="ledger"] .helia-home-hero .helia-home-photo { animation: none; }
@@ -252,19 +262,15 @@ html:root[data-folio-scheme="rubric-night"]:not([data-theme="__folio"]) {
   :root[data-folio-layout="ledger"] .helia-header .helia-heading { font-size: 2.4rem !important; }
 }
 
-/* ---- link previews (folio.js) ---- */
-.folio-popup { position: absolute; z-index: 60; width: min(34rem, calc(100vw - 2rem)); max-height: 22rem; overflow: auto;
-  background: var(--paper); color: var(--ink); border: 1px solid var(--ink); box-shadow: 5px 5px 0 var(--accent);
-  padding: .7rem 1rem .5rem; font-size: .92rem; line-height: 1.45; animation: folio-popup-in .14s ease-out both; hyphens: manual; }
-@keyframes folio-popup-in { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
-.folio-popup-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-bottom: 1px dotted var(--muted);
-  margin: 0 0 .5rem; padding: 0 0 .3rem; }
-.folio-popup-title { font-family: var(--title-font); font-size: 1.35rem; line-height: 1.05; color: var(--ink); text-decoration: none; }
-.folio-popup-kind { font-family: "JetBrains Mono", monospace; font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
-.folio-popup-body p { margin: 0 0 .5em; text-align: left; }
-.folio-popup-body .glyph-layer, .folio-popup-body script { display: none !important; }
-.folio-popup-body img, .folio-popup-body svg { max-width: 100%; height: auto; }
-@media (prefers-reduced-motion: reduce) { .folio-popup { animation: none; } }
+/* ---- link previews: helia's cards (runtime.js), in the ledger's dress ---- */
+:root[data-folio-layout="ledger"] .helia-preview { z-index: 60; max-width: min(30rem, calc(100vw - 2rem));
+  background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: 0; box-shadow: 5px 5px 0 var(--accent);
+  padding: .7rem 1rem .6rem; font-size: .92rem; line-height: 1.45; hyphens: manual; }
+:root[data-folio-layout="ledger"] .helia-preview-title { font-family: var(--title-font); font-size: 1.3rem; font-weight: var(--title-weight, 700); line-height: 1.1; }
+:root[data-folio-layout="ledger"] .helia-preview-kind { font-family: "JetBrains Mono", monospace; font-size: .64rem; letter-spacing: .12em; color: var(--accent); }
+:root[data-folio-layout="ledger"] .helia-preview-meta { color: var(--muted); }
+:root[data-folio-layout="ledger"] .helia-preview-body { border-top: 1px dotted var(--muted); }
+:root[data-folio-layout="ledger"] .helia-preview-body p { margin: 0 0 .5em; text-align: left; }
 
 /* ---- the schemes' own home-page frames give way to the ledger's ---- */
 :root[data-folio-layout="ledger"] .helia-article .helia-home-hero.helia-home-hero { border: 0 !important; box-shadow: none !important; padding: 0 !important; gap: 0 !important; background: none !important; }
@@ -599,3 +605,7 @@ html:root[data-folio-layout="ledger"]:not(:has(.helia-home-hero)) { font-size: c
   -webkit-user-select: none !important; user-select: none !important; }
 /* ornament masked where the text is (folio.js keepClear) */
 .glyph-orn.glyph-masked { visibility: hidden !important; }
+
+/* the home columns' first entries on one line, whether a section is a list (Talks, Teaching) or not */
+:root[data-folio-layout="ledger"] .helia-home-sections .helia-home-list { margin-top: 0 !important; }
+:root[data-folio-layout="ledger"] .helia-home-sections .helia-query-rows > .helia-query-item:first-child { padding-top: 0 !important; }
